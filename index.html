@@ -9,8 +9,8 @@
 </script>
 <style>
   :root{
-    --bg:#0f1115; --panel:#171a21; --panel2:#1e222b; --line:#2a2f3a;
-    --txt:#e6e9ef; --muted:#9aa3b2; --accent:#4f9cff; --accent2:#3a7be0;
+    --bg:#060912; --panel:rgba(15,21,38,.78); --panel2:#0c1222; --line:#1c2744;
+    --txt:#e8f0ff; --muted:#8696b8; --accent:#38bdf8; --accent2:#2f6df0;
     --incoming:#eab308; --unlisted:#f59e0b; --listed:#a855f7; --sold:#22c55e;
     --pos:#22c55e; --neg:#ef4444; --danger:#ef4444; --radius:10px;
   }
@@ -269,6 +269,70 @@
     .filters{gap:6px}
     .fbtn{padding:6px 11px;font-size:12.5px}
   }
+
+  /* ===== futuristic restyle ===== */
+  body{background:radial-gradient(1100px 560px at 8% -8%,rgba(56,189,248,.13),transparent 60%),radial-gradient(900px 520px at 100% 0,rgba(139,92,246,.16),transparent 55%),var(--bg);background-attachment:fixed;letter-spacing:.005em}
+  header{background:linear-gradient(180deg,rgba(10,15,30,.92),rgba(6,9,18,.82));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(56,189,248,.18);box-shadow:0 8px 30px rgba(0,0,0,.35)}
+  .brand{font-size:26px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;background:linear-gradient(90deg,#7dd3fc,#a78bfa 60%,#f0abfc);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px rgba(125,211,252,.35))}
+  .tabs{background:rgba(9,14,28,.85);border:1px solid rgba(56,189,248,.22);border-radius:16px;padding:5px;gap:6px;box-shadow:0 0 24px rgba(56,189,248,.08) inset}
+  .tab{padding:12px 32px;font-size:17px;font-weight:700;letter-spacing:.05em;border-radius:12px;transition:.18s;color:#7f90b3}
+  .tab:hover{color:#fff;background:rgba(56,189,248,.08)}
+  .tab.active{color:#fff;background:linear-gradient(135deg,#2563eb,#7c3aed);box-shadow:0 0 22px rgba(99,102,241,.6),0 1px 0 rgba(255,255,255,.18) inset}
+  button{border-radius:10px;background:rgba(18,27,50,.9);border-color:rgba(56,189,248,.16)}
+  button:hover{border-color:var(--accent);box-shadow:0 0 14px rgba(56,189,248,.28)}
+  button.primary,.fbtn.on,.vbtn.on,.ptab.active{background:linear-gradient(135deg,#2563eb,#7c3aed);border-color:transparent;box-shadow:0 0 16px rgba(99,102,241,.4)}
+  button.primary:hover{background:linear-gradient(135deg,#3b82f6,#8b5cf6)}
+  .search,.rangesel,.catselect,.field input,.field select,.field textarea,.expform input,.expform select{background:rgba(10,16,32,.9);border-color:rgba(56,189,248,.16)}
+  .search:focus,.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(56,189,248,.14)}
+  .card,.stat,.gcard,.modal{background:var(--panel);border:1px solid rgba(56,189,248,.15);box-shadow:0 12px 34px rgba(0,0,0,.35),0 0 0 1px rgba(255,255,255,.02) inset;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .card{border-radius:18px;padding:20px;transition:.2s}
+  .card:hover{border-color:rgba(56,189,248,.32);box-shadow:0 14px 40px rgba(0,0,0,.4),0 0 26px rgba(56,189,248,.08)}
+  .card h3{font-size:12.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#9fd8ff;margin:0 0 3px}
+  .card .sub{font-size:12px;color:var(--muted);margin-bottom:12px}
+  .stat{border-radius:14px;padding:12px 18px;min-width:130px;position:relative;overflow:hidden}
+  .stat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,#38bdf8,#8b5cf6)}
+  .stat .n{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .stat .l{letter-spacing:.14em;font-size:10.5px}
+  .modal{border-radius:18px}
+  .modal h2{letter-spacing:.06em;text-transform:uppercase;font-size:15px;color:#9fd8ff}
+  .itemedit{background:rgba(10,16,32,.8);border-color:rgba(56,189,248,.14)}
+  th{letter-spacing:.12em}
+  .lbrow{border:1px solid transparent;transition:.15s}
+  .lbrow:hover{background:rgba(56,189,248,.06);border-color:rgba(56,189,248,.18)}
+  .lbrank.r1{box-shadow:0 0 12px rgba(245,209,66,.45)}
+  .overview-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+  .overview-head h3{margin:0}
+  .homegrid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .homegrid .full{grid-column:1/-1}
+  .ebaycard{padding:14px 20px}
+  .ebaycard .sub{margin-bottom:0}
+  .featured{border-color:rgba(139,92,246,.4);background:linear-gradient(180deg,rgba(24,24,58,.82),rgba(15,21,38,.78));box-shadow:0 0 34px rgba(124,58,237,.16),0 12px 34px rgba(0,0,0,.35)}
+  .featured h3{font-size:15px;color:#d6c8ff}
+  .lbbig .lbrow{padding:12px 10px}
+  .lbbig .lbimg{width:62px;height:62px;border-radius:12px}
+  .lbbig .lbname{font-size:15px}
+  .lbbig .lbvalbig{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
+  .lbbig .lbm{min-width:58px}
+  .lbbig .lbmV{font-size:15px}
+  .recentgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
+  @media(max-width:900px){.recentgrid{grid-template-columns:1fr}}
+  .dealnum{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#9fd8ff;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.28);flex-shrink:0}
+  .dealprof{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0;min-width:128px}
+  .dealprof .big{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
+  .dealprof .big small{color:var(--muted);font-weight:600;font-size:12px}
+  .pbar{width:128px;height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+  .pbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#38bdf8,#a78bfa)}
+  .pbar i.done{background:linear-gradient(90deg,#22c55e,#86efac)}
+  .picker{display:flex;flex-direction:column;gap:6px}
+  .tagedit select{background:rgba(10,16,32,.95);border:1px solid rgba(56,189,248,.25);color:var(--txt);border-radius:7px;padding:4px 8px;font-size:12.5px;outline:none;max-width:170px}
+  .tagedit input.tagnew{flex:1;min-width:110px;background:rgba(10,16,32,.95);border:1px solid var(--accent);border-radius:7px;padding:4px 8px}
+  body[data-theme="light"]{--panel:rgba(255,255,255,.88);--panel2:#eef2fb;--line:#d5dcec;--txt:#1b2430;--muted:#5d6675;--bg:#eef2fa}
+  body[data-theme="light"] .tab{color:#51607c}
+  body[data-theme="light"] .tabs,body[data-theme="light"] .search,body[data-theme="light"] .rangesel,body[data-theme="light"] .field input,body[data-theme="light"] .field select,body[data-theme="light"] .itemedit,body[data-theme="light"] .tagedit select,body[data-theme="light"] button{background:#fff}
+  body[data-theme="light"] .card h3,body[data-theme="light"] .modal h2{color:#2b4a8a}
+  body[data-theme="light"] .featured{background:linear-gradient(180deg,#f3efff,#fff)}
+  @media(max-width:900px){.homegrid{grid-template-columns:1fr}}
+  @media(max-width:760px){.tab{padding:9px 13px;font-size:14px}.brand{font-size:20px}.stat .n{font-size:21px}.stat{min-width:0}.dealprof{min-width:100px}.pbar{width:100px}}
 </style>
 </head>
 <body>
@@ -285,7 +349,7 @@
     <button class="tab active" id="tab-home" onclick="switchPage('home')">Home</button>
     <button class="tab" id="tab-inv" onclick="switchPage('inv')">Inventory</button>
     <button class="tab" id="tab-statements" onclick="switchPage('statements')">Statements</button>
-    <button class="tab" id="tab-calc" onclick="switchPage('calc')">Calculator</button>
+    <button class="tab" id="tab-calc" onclick="switchPage('calc')">Calc</button>
   </div>
   <div id="invHead" style="display:none">
     <div class="invtop">
@@ -1995,35 +2059,23 @@
   </section>
 
   <section class="page active" id="page-home">
-    <div class="chartgrid">
-      <div class="card">
-        <h3>To-do</h3><div class="sub" id="todoCount">Items needing attention</div>
-        <div id="homeTodo" class="lb todoscroll"></div>
-      </div>
-      <div class="card">
-        <h3>Quick payout calc</h3><div class="sub">Estimate what you'll pocket after fees</div>
-        <div class="field"><label>Sold price $</label><input id="mc_sale" type="number" step="0.01" placeholder="0.00" oninput="computeMiniCalc()"></div>
-        <div class="field"><label>Where sold</label><select id="mc_where" class="rangesel" onchange="computeMiniCalc()"><option value="ebay">eBay (13.4% + $0.30 fee)</option><option value="local">Facebook / local (no fees)</option></select></div>
-        <div id="mc_out" style="margin-top:8px"></div>
-      </div>
-      <div class="card full" id="ebayCard">
+    <div class="homegrid">
+      <div class="card full ebaycard" id="ebayCard">
         <div class="ctrlrow">
-          <div><h3>eBay sync</h3><div class="sub" id="ebaySub">Checking eBay connection…</div></div>
+          <div><h3>eBay Sync</h3><div class="sub" id="ebaySub">Checking eBay connection…</div></div>
           <div id="ebayBtns" style="display:flex;gap:8px"></div>
         </div>
         <div id="ebayMsg" class="hint" style="margin-top:8px"></div>
       </div>
 
-      <div class="section-h">Sales &amp; profit</div>
-      <div class="stats" id="insightStats" style="grid-column:1/-1;margin-top:0"></div>
       <div class="card full">
-        <div class="ctrlrow">
-          <div><h3>Revenue &amp; profit over time</h3><div class="sub">Area chart by sale date</div></div>
-          <div style="display:flex;gap:8px;align-items:center">
+        <div class="overview-head">
+          <h3>Overview</h3>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
             <select class="rangesel" id="lineRangeSel" onchange="onLineRange()">
               <option value="day">Last day</option><option value="week">Last week</option><option value="month">Last month</option>
               <option value="3m">Last 3 months</option><option value="6m">Last 6 months</option><option value="year">Last year</option>
-              <option value="fy">This financial year</option><option value="all" selected="">All time</option><option value="custom">Custom range…</option>
+              <option value="fy">This financial year</option><option value="all" selected>All time</option><option value="custom">Custom range…</option>
             </select>
             <span id="lineCustom" style="display:none;gap:6px;align-items:center">
               <input type="date" id="lineFrom" class="rangesel" onchange="renderLine();renderInsightStats()">
@@ -2031,36 +2083,55 @@
             </span>
           </div>
         </div>
-        <div class="chartwrap"><canvas id="chartSoldTime" style="box-sizing: border-box; display: block; height: 280px; width: 1438px;" width="2876" height="560"></canvas><div class="nochart" id="nc1" style="display:none">No sale details in this range — hit the ✓ on a sold item to add them.</div></div>
+        <div class="stats" id="insightStats" style="margin-top:0"></div>
       </div>
-      <div class="card">
-        <h3>Profit by type</h3><div class="sub">Top 5 + other, net profit on sold items</div>
-        <div class="pierow"><div class="chartwrap"><canvas id="chartProfitPie" style="box-sizing: border-box; display: block; height: 280px; width: 338px;" width="676" height="560"></canvas><div class="nochart" id="nc2" style="display:none">No sale details yet.</div></div><div class="pielegend" id="profitLegend"><div class="legrow"><span class="legdot" style="background:#8b5cf6"></span><span class="leglabel">DS Games</span><span class="legval ">$142 <span class="hint">(41%)</span></span></div><div class="legrow"><span class="legdot" style="background:#a855f7"></span><span class="leglabel">Electronics</span><span class="legval ">$130 <span class="hint">(37%)</span></span></div><div class="legrow"><span class="legdot" style="background:#ec4899"></span><span class="leglabel">Apple TV</span><span class="legval ">$35 <span class="hint">(10%)</span></span></div><div class="legrow"><span class="legdot" style="background:#f59e0b"></span><span class="leglabel">Cameras</span><span class="legval ">$23 <span class="hint">(7%)</span></span></div><div class="legrow"><span class="legdot" style="background:#8b5cf6"></span><span class="leglabel">Console Games</span><span class="legval ">$18 <span class="hint">(5%)</span></span></div></div></div>
-      </div>
-      <div class="card">
-        <h3>Profit by broker</h3><div class="sub">Top 5 + other, net profit by where it sold</div>
-        <div class="pierow"><div class="chartwrap"><canvas id="chartBroker" style="box-sizing: border-box; display: block; height: 280px; width: 338px;" width="676" height="560"></canvas><div class="nochart" id="nc3" style="display:none">No sale details yet.</div></div><div class="pielegend" id="brokerLegend"><div class="legrow"><span class="legdot" style="background:#06b6d4"></span><span class="leglabel">Ebay</span><span class="legval ">$725 <span class="hint">(48%)</span></span></div><div class="legrow"><span class="legdot" style="background:#f59e0b"></span><span class="leglabel">Unknown</span><span class="legval ">$302 <span class="hint">(20%)</span></span></div><div class="legrow"><span class="legdot" style="background:#eab308"></span><span class="leglabel">Marketplace</span><span class="legval ">$250 <span class="hint">(17%)</span></span></div><div class="legrow"><span class="legdot" style="background:#14b8a6"></span><span class="leglabel">Facebook</span><span class="legval ">$220 <span class="hint">(15%)</span></span></div></div></div>
-      </div>
-      <div class="card"><h3>🏆 Top 10 — highest profit</h3><div class="sub">By net profit $</div><div class="lb" id="lbProfit"></div></div>
-      <div class="card"><h3>📈 Top 10 — highest margin</h3><div class="sub">By profit % of sale</div><div class="lb" id="lbMargin"></div></div>
-      <div class="card"><h3>💰 Top 10 — highest revenue</h3><div class="sub">By gross sale amount</div><div class="lb" id="lbRevenue"></div></div>
-      <div class="card"><h3>🕒 10 most recent sales</h3><div class="sub">Newest first</div><div class="lb" id="lbRecent"></div></div>
 
-      <div class="section-h">Purchasing</div>
+      <div class="card">
+        <h3>Missing Sale Info</h3><div class="sub" id="todoSoldCount">Sold listings needing details</div>
+        <div id="homeTodoSold" class="lb todoscroll"></div>
+      </div>
+      <div class="card">
+        <h3>To Do</h3><div class="sub" id="todoCount">Unlisted &amp; incoming</div>
+        <div id="homeTodo" class="lb todoscroll"></div>
+      </div>
+
+      <div class="card full featured">
+        <h3>Recent Sales</h3><div class="sub">Latest 10, newest first</div>
+        <div class="lb lbbig" id="lbRecent"></div>
+      </div>
+
+      <div class="card"><h3>Top Items</h3><div class="sub">Most profit per item</div><div class="lb" id="lbProfit"></div></div>
+      <div class="card"><h3>Top Deals</h3><div class="sub">Profit so far vs. expected</div><div class="lb" id="lbDeals"></div></div>
+
+      <div class="card full">
+        <h3>Profit &amp; Revenue</h3><div class="sub">By sale date · follows the Overview range</div>
+        <div class="chartwrap"><canvas id="chartSoldTime"></canvas><div class="nochart" id="nc1" style="display:none">No sale details in this range — hit the ✓ on a sold item to add them.</div></div>
+      </div>
       <div class="card full">
         <div class="ctrlrow">
-          <div><h3>Spend over time</h3><div class="sub">Total purchase spend per period</div></div>
-          <div class="periodtabs">
-            <button class="ptab" data-p="day" onclick="setPeriod(&#39;day&#39;)">Day</button>
-            <button class="ptab active" data-p="week" onclick="setPeriod(&#39;week&#39;)">Week</button>
-            <button class="ptab" data-p="month" onclick="setPeriod(&#39;month&#39;)">Month</button>
+          <div><h3>Spend</h3><div class="sub">By purchase date</div></div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <select class="rangesel" id="spendRangeSel" onchange="onSpendRange()">
+              <option value="day">Last day</option><option value="week">Last week</option><option value="month">Last month</option>
+              <option value="3m">Last 3 months</option><option value="6m">Last 6 months</option><option value="year">Last year</option>
+              <option value="fy">This financial year</option><option value="all" selected>All time</option><option value="custom">Custom range…</option>
+            </select>
+            <span id="spendCustom" style="display:none;gap:6px;align-items:center">
+              <input type="date" id="spendFrom" class="rangesel" onchange="renderSpend()">
+              <input type="date" id="spendTo" class="rangesel" onchange="renderSpend()">
+            </span>
           </div>
         </div>
-        <div class="chartwrap"><canvas id="chartTime" style="box-sizing: border-box; display: block; height: 280px; width: 1438px;" width="2876" height="560"></canvas></div>
+        <div class="chartwrap"><canvas id="chartSpend"></canvas><div class="nochart" id="nc4" style="display:none">No purchases in this range.</div></div>
       </div>
-      <div class="card full">
-        <h3>Spend by type</h3><div class="sub">Top 5 + other, by purchase cost</div>
-        <div class="pierow"><div class="chartwrap"><canvas id="chartTypePie" style="box-sizing: border-box; display: block; height: 280px; width: 710px;" width="1420" height="560"></canvas></div><div class="pielegend" id="typeLegend"><div class="legrow"><span class="legdot" style="background:#8b5cf6"></span><span class="leglabel">DS Games</span><span class="legval ">$5,856 <span class="hint">(47%)</span></span></div><div class="legrow"><span class="legdot" style="background:#f97316"></span><span class="leglabel">DS Consoles</span><span class="legval ">$3,146 <span class="hint">(25%)</span></span></div><div class="legrow"><span class="legdot" style="background:#f59e0b"></span><span class="leglabel">Cameras</span><span class="legval ">$1,260 <span class="hint">(10%)</span></span></div><div class="legrow"><span class="legdot" style="background:#f59e0b"></span><span class="leglabel">Mac Mini</span><span class="legval ">$825 <span class="hint">(7%)</span></span></div><div class="legrow"><span class="legdot" style="background:#8b5cf6"></span><span class="leglabel">Console Games</span><span class="legval ">$517 <span class="hint">(4%)</span></span></div><div class="legrow"><span class="legdot" style="background:#6b7280"></span><span class="leglabel">Other</span><span class="legval ">$958 <span class="hint">(8%)</span></span></div></div></div>
+
+      <div class="card">
+        <h3>Profit by Type</h3><div class="sub">Net profit, top 5</div>
+        <div class="pierow"><div class="chartwrap"><canvas id="chartProfitPie"></canvas><div class="nochart" id="nc2" style="display:none">No sale details yet.</div></div><div class="pielegend" id="profitLegend"></div></div>
+      </div>
+      <div class="card">
+        <h3>Spend by Type</h3><div class="sub">Purchase cost, top 5</div>
+        <div class="pierow"><div class="chartwrap"><canvas id="chartTypePie"></canvas></div><div class="pielegend" id="typeLegend"></div></div>
       </div>
     </div>
     <div id="chartFallback" class="empty" style="display:none">Charts need an internet connection to load (Chart.js). Everything else works offline.</div>
@@ -2070,7 +2141,7 @@
     <div class="chartgrid">
       <div class="card">
         <div class="ctrlrow">
-          <div><h3>Income statement</h3><div class="sub">Cash basis: all inventory purchased counts as an expense (even unsold), plus selling fees &amp; ledger expenses, against gross sales — for the selected period.</div></div>
+          <div><h3>Income Statement</h3><div class="sub">Cash basis · selected period</div></div>
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
           <button class="fbtn on" id="unsoldToggle" onclick="toggleUnsold()" title="Include or exclude unsold (held) stock cost">Unsold items: on</button>
           <button class="fbtn" onclick="exportIncomeCSV()" title="Download this income statement as CSV">⤓ Export</button>
@@ -2083,13 +2154,13 @@
         </div>
         <div id="incomeStmt"></div>
       </div>
-      <div class="card"><h3>Tax report — Australian financial years (1 Jul – 30 Jun)</h3><div class="sub">Sales &amp; COGS recognised on sale date. Enter your other taxable income per year in the table. Excludes GST. Not tax advice.</div><div id="taxReport"></div></div>
+      <div class="card"><h3>Tax Report</h3><div class="sub">AU financial years · excl. GST · not tax advice</div><div id="taxReport"></div></div>
       <div class="card full">
-        <h3>Expense ledger</h3><div class="sub">External / overhead expenses — tracked here only, kept out of the Insights charts.</div>
+        <h3>Expenses</h3><div class="sub">Overheads · kept out of the home charts</div>
         <div class="expform">
           <div class="field"><label>Date</label><input type="date" id="e_date"></div>
           <div class="field"><label>Description</label><input id="e_desc" placeholder="e.g. bubble mailers" style="min-width:180px"></div>
-          <div class="field"><label>Tags (comma-separated)</label><input id="e_type" list="exptypes" placeholder="Shipping supplies, Postage"></div>
+          <div class="field"><label>Type</label><div class="picker"><select id="e_type" onchange="pickerChange(this)"></select><input class="pnew" placeholder="New type…" style="display:none"></div></div>
           <div class="field"><label>Vendor (opt)</label><input id="e_vendor" placeholder="Officeworks"></div>
           <div class="field"><label>Amount ($)</label><input id="e_amount" type="number" step="0.01" style="width:110px"></div>
           <button class="primary" onclick="addExpense()">Add expense</button>
@@ -2102,7 +2173,7 @@
   <section class="page" id="page-calc">
     <div class="calcwrap">
       <div class="card">
-        <h3>Profit calculator</h3><div class="sub">Pick your selling plan, then enter the numbers.</div>
+        <h3>Profit Calculator</h3><div class="sub">Pick a plan, enter the numbers</div>
         <div class="field"><label>Selling plan</label><select id="c_plan" onchange="fillPlan()"></select></div>
         <div class="field"><label>eBay category (sets fee rate)</label><select id="c_cat" onchange="computeCalc()"></select></div>
         <div class="field"><label>Item cost ($)</label><input id="c_cost" type="number" step="0.01" placeholder="0.00" oninput="computeCalc()"><div class="hint" id="c_costsub" style="margin-top:5px"></div></div>
@@ -2152,9 +2223,9 @@
       <div class="field"><label>Total price ($)</label><input id="m_price" type="number" step="0.01" placeholder="0.00" oninput="updateTally()"></div>
     </div>
     <div class="grid3">
-      <div class="field"><label>Source</label><input id="m_source" list="sourcelist" placeholder="eBay, Facebook Marketplace, ..."></div>
-      <div class="field"><label>Payment method</label><input id="m_payment" list="paymethodlist" placeholder="Cash, Bank transfer, PayPal, ..."></div>
-      <div class="field"><label>Handoff</label><input id="m_handoff" list="handofflist" placeholder="Pickup, Delivered, ..."></div>
+      <div class="field"><label>Source</label><div class="picker"><select id="m_source" onchange="pickerChange(this)"></select><input class="pnew" placeholder="New source…" style="display:none"></div></div>
+      <div class="field"><label>Payment method</label><div class="picker"><select id="m_payment" onchange="pickerChange(this)"></select><input class="pnew" placeholder="New payment method…" style="display:none"></div></div>
+      <div class="field"><label>Handoff</label><div class="picker"><select id="m_handoff" onchange="pickerChange(this)"></select><input class="pnew" placeholder="New handoff type…" style="display:none"></div></div>
     </div>
     <div class="field"><label>Note (optional)</label><input id="m_note" placeholder="extra notes"></div>
     <div class="itemsedit">
@@ -2172,7 +2243,7 @@
     </div>
     <div class="row2">
       <div class="field"><label>Status</label><select class="i_status"><option value="incoming">Incoming (shipping to me)</option><option value="unlisted">In house · Unlisted</option><option value="listed">In house · Listed</option><option value="sold" selected="">Sold · Shipped out</option></select></div>
-      <div class="field"><label>Tags / type (Enter to add — first = type)</label><div class="tagedit"><span class="tag" style="background:#8b5cf6">Console Games<span class="tagx" onclick="removeTag(this)">✕</span></span><input list="catlist" placeholder="add type/tag…"></div></div>
+      <div class="field"><label>Type (first = main type)</label><div class="tagedit"><span class="tag" style="background:#8b5cf6">Console Games<span class="tagx" onclick="removeTag(this)">✕</span></span><input list="catlist" placeholder="add type/tag…"></div></div>
       <label class="toggle"><input type="checkbox" class="i_bundle"> Bundle</label>
       <button class="smallbtn" style="color:var(--danger)" onclick="this.closest(&#39;.itemedit&#39;).remove();updateTally()">Remove</button>
     </div></div><div class="itemedit" data-tags="[&quot;DS Games&quot;]" data-sale="{&quot;broker&quot;:&quot;&quot;,&quot;date&quot;:&quot;2026-05-08&quot;,&quot;salePrice&quot;:20,&quot;saleAmount&quot;:0,&quot;fees&quot;:0,&quot;shipping&quot;:0,&quot;other&quot;:0}" data-img="1" data-imgdata="data:image/jpeg;base64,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">
@@ -2184,7 +2255,7 @@
     </div>
     <div class="row2">
       <div class="field"><label>Status</label><select class="i_status"><option value="incoming">Incoming (shipping to me)</option><option value="unlisted">In house · Unlisted</option><option value="listed">In house · Listed</option><option value="sold" selected="">Sold · Shipped out</option></select></div>
-      <div class="field"><label>Tags / type (Enter to add — first = type)</label><div class="tagedit"><span class="tag" style="background:#8b5cf6">DS Games<span class="tagx" onclick="removeTag(this)">✕</span></span><input list="catlist" placeholder="add type/tag…"></div></div>
+      <div class="field"><label>Type (first = main type)</label><div class="tagedit"><span class="tag" style="background:#8b5cf6">DS Games<span class="tagx" onclick="removeTag(this)">✕</span></span><input list="catlist" placeholder="add type/tag…"></div></div>
       <label class="toggle"><input type="checkbox" class="i_bundle"> Bundle</label>
       <button class="smallbtn" style="color:var(--danger)" onclick="this.closest(&#39;.itemedit&#39;).remove();updateTally()">Remove</button>
     </div></div></div>
@@ -2645,10 +2716,9 @@ function renderInsightStats(){
   let avgPW=null;
   if(sdates.length){sdates.sort();const fromD=b.from?new Date(b.from+'T00:00:00'):new Date(sdates[0]+'T00:00:00');const toD=b.to?new Date(b.to+'T00:00:00'):new Date();const weeks=Math.max(1,(toD-fromD)/(7*24*3600*1000));avgPW=S.profit/weeks;}
   document.getElementById('insightStats').innerHTML=`
-    <div class="stat"><div class="n">${money0(S.rev)}</div><div class="l">Gross sales</div></div>
-    <div class="stat"><div class="n ${S.profit>=0?'pos':'neg'}">${money0(S.profit)}</div><div class="l">Net profit</div></div>
-    <div class="stat"><div class="n ${avgPW==null||avgPW>=0?'pos':'neg'}">${avgPW==null?'—':money0(avgPW)}</div><div class="l">Avg profit / week</div></div>
-    <div class="stat"><div class="n">${S.margin.toFixed(0)}%</div><div class="l">Avg margin</div></div>
+    <div class="stat"><div class="n">${money0(S.rev)}</div><div class="l">Revenue</div></div>
+    <div class="stat"><div class="n ${S.profit>=0?'pos':'neg'}">${money0(S.profit)}</div><div class="l">Profit</div></div>
+    <div class="stat"><div class="n ${avgPW==null||avgPW>=0?'pos':'neg'}">${avgPW==null?'—':money0(avgPW)}</div><div class="l">Profit / week</div></div>
     <div class="stat"><div class="n">${S.n}</div><div class="l">Items sold</div></div>`;
 }
 function setPeriod(p){period=p;document.querySelectorAll('.ptab').forEach(b=>b.classList.toggle('active',b.dataset.p===p));renderCharts();}
@@ -2679,25 +2749,35 @@ function renderPie(canvasId,legendId,entries,opts){
 }
 function renderCharts(){
   if(typeof Chart==='undefined'){document.getElementById('chartFallback').style.display='block';return;}
-  /* spend over time (bar, global period) */
-  const byP={};state.transactions.forEach(t=>{const k=periodKey(t.date,period);byP[k]=(byP[k]||0)+(Number(t.price)||0);});
-  const keys=Object.keys(byP).sort();
-  mkChart('chartTime',{type:'bar',data:{labels:keys.map(k=>periodLabel(k,period)),datasets:[{label:'Spend',data:keys.map(k=>byP[k]),backgroundColor:'#4f9cff',borderRadius:6}]},options:optBarV()});
-  /* spend by type pie */
-  renderPie('chartTypePie','typeLegend',Object.entries(typeSpend()),{});
-  /* profit by type pie (from sold) */
+  renderLine();
+  renderSpend();
+  /* profit by type (from sold) */
   const pt={};flatItems().forEach(({t,it})=>{if(hasSaleData(it)){const c=primaryType(it);pt[c]=(pt[c]||0)+saleProfit(t,it);}});
   toggleNC('nc2',Object.keys(pt).length===0);
   renderPie('chartProfitPie','profitLegend',Object.entries(pt),{clampNeg:true});
-  /* revenue & profit line */
-  renderLine();
-  /* profit by broker pie */
-  const br={};flatItems().forEach(({t,it})=>{if(hasSaleData(it)){const b=it.sale.broker||'Unknown';br[b]=(br[b]||0)+saleProfit(t,it);}});
-  toggleNC('nc3',Object.keys(br).length===0);
-  renderPie('chartBroker','brokerLegend',Object.entries(br),{clampNeg:true});
-  /* leaderboards */
+  /* spend by type */
+  renderPie('chartTypePie','typeLegend',Object.entries(typeSpend()),{});
   renderLeaderboards();
 }
+let spendRange='all';
+function renderSpend(){
+  if(typeof Chart==='undefined')return;
+  const cf=document.getElementById('spendFrom')?document.getElementById('spendFrom').value:'';
+  const ct=document.getElementById('spendTo')?document.getElementById('spendTo').value:'';
+  const b=rangeBounds(spendRange,cf,ct);
+  const txs=state.transactions.filter(t=>t.date&&inRange(t.date,b));
+  toggleNC('nc4',txs.length===0);
+  const ds=txs.map(t=>t.date).sort();
+  let from=b.from||ds[0]||new Date().toISOString().slice(0,10);
+  let to=b.to||ds[ds.length-1]||new Date().toISOString().slice(0,10);
+  const mode=bucketMode(from,to);
+  const sp={};txs.forEach(t=>{const k=periodKey(t.date,mode);sp[k]=(sp[k]||0)+(Number(t.price)||0);});
+  const keys=Object.keys(sp).sort();
+  mkChart('chartSpend',{type:'line',data:{labels:keys.map(k=>periodLabel(k,mode)),datasets:[
+    {label:'Spend',data:keys.map(k=>sp[k]),borderColor:'#f59e0b',backgroundColor:'rgba(245,158,11,.16)',fill:true,tension:.3,pointRadius:3,pointBackgroundColor:'#f59e0b'}
+  ]},options:optLine()});
+}
+function onSpendRange(){spendRange=document.getElementById('spendRangeSel').value;document.getElementById('spendCustom').style.display=spendRange==='custom'?'inline-flex':'none';renderSpend();}
 function renderLine(){
   if(typeof Chart==='undefined')return;
   const cf=document.getElementById('lineFrom')?document.getElementById('lineFrom').value:'';
@@ -2732,14 +2812,46 @@ function lbHtml(rows){
       `</span></div>`;
   }).join('');
 }
+function dealStats(t){
+  let est=0,real=0,soldN=0,n=0,noExp=0;
+  t.items.forEach(it=>{
+    if(it.status==='void')return;n++;
+    const hasExp=it.expected!=null&&it.expected!=='';
+    if(hasSaleData(it)){real+=saleProfit(t,it);soldN++;est+=hasExp?Number(it.expected):saleGross(it);}
+    else{if(it.status==='sold')soldN++;if(hasExp)est+=Number(it.expected);else noExp++;}
+  });
+  const spent=Number(t.price)||0;
+  return {spent,estProfit:est-spent,real,soldN,n,noExp};
+}
+function recentHtml(rows){
+  if(!rows.length)return '<div class="hint" style="padding:14px">No sales with details yet — add them via the ✓ button.</div>';
+  const one=r=>{
+    const m=lbStats(r.t,r.it);const img=r.it.img?`<img src="${r.it.img}" alt="">`:`<span class="lbph">${esc((r.it.label||'?').toUpperCase())}</span>`;
+    return `<div class="lbrow"><span class="lbimg">${img}</span>`+
+      `<span class="lbname"><b>${esc(r.it.name)}</b><span class="hint">#${itemRef(r.t,r.it)} · ${esc(primaryType(r.it))}${r.it.sale&&r.it.sale.broker?' · '+esc(r.it.sale.broker):''} · ${fmtDate(r.it.sale.date)}</span></span>`+
+      `<span class="lbmetrics"><span class="lbm"><span class="lbmL">Sold</span><span class="lbmV">${money0(saleGross(r.it))}</span></span>`+
+      `<span class="lbm"><span class="lbmL">Profit</span><span class="lbmV ${m.prof>=0?'pos':'neg'}">${money0(m.prof)}</span></span></span></div>`;
+  };
+  const half=Math.ceil(rows.length/2);
+  return `<div class="recentgrid"><div>${rows.slice(0,half).map(one).join('')}</div><div>${rows.slice(half).map(one).join('')}</div></div>`;
+}
+function dealsHtml(){
+  const rows=state.transactions.map(t=>({t,s:dealStats(t)})).filter(r=>r.s.soldN>0).sort((a,b)=>b.s.real-a.s.real).slice(0,10);
+  if(!rows.length)return '<div class="hint" style="padding:14px">No sold deals yet.</div>';
+  return rows.map(({t,s},i)=>{
+    const pct=s.estProfit>0?Math.max(0,Math.min(100,s.real/s.estProfit*100)):(s.real>0?100:0);
+    const done=s.estProfit>0&&s.real>=s.estProfit;
+    return `<div class="lbrow"><span class="lbrank r${i+1}">${i+1}</span><span class="dealnum">#${esc(t.txnNumber)}</span>`+
+      `<span class="lbname"><b>Deal #${esc(t.txnNumber)}</b><span class="hint">Spent ${money0(s.spent)} · expected ${s.estProfit>=0?'+':'−'}${money0(Math.abs(s.estProfit))} · ${s.soldN}/${s.n} sold${s.noExp?` · ${s.noExp} w/o est.`:''}</span></span>`+
+      `<span class="dealprof"><span class="big ${s.real>=0?'pos':'neg'}">${money0(s.real)} <small>/ ${money0(s.estProfit)}</small></span><span class="pbar"><i class="${done?'done':''}" style="width:${pct.toFixed(0)}%"></i></span></span></div>`;
+  }).join('');
+}
 function renderLeaderboards(){
   const sold=flatItems().filter(r=>hasSaleData(r.it));
   const byProfit=[...sold].sort((a,b)=>saleProfit(b.t,b.it)-saleProfit(a.t,a.it)).slice(0,10);
-  const byMargin=[...sold].sort((a,b)=>lbStats(b.t,b.it).mp-lbStats(a.t,a.it).mp).slice(0,10);
-  const byRev=[...sold].sort((a,b)=>saleGross(b.it)-saleGross(a.it)).slice(0,10);
   const byRecent=[...sold].sort((a,b)=>(b.it.sale.date||'').localeCompare(a.it.sale.date||'')).slice(0,10);
-  const set=(id,rows)=>{const el=document.getElementById(id);if(el)el.innerHTML=lbHtml(rows);};
-  set('lbProfit',byProfit);set('lbMargin',byMargin);set('lbRevenue',byRev);set('lbRecent',byRecent);
+  const set=(id,html)=>{const el=document.getElementById(id);if(el)el.innerHTML=html;};
+  set('lbProfit',lbHtml(byProfit));set('lbRecent',recentHtml(byRecent));set('lbDeals',dealsHtml());
 }
 function renderInsights(){renderInsightStats();requestAnimationFrame(renderCharts);}
 
@@ -2871,17 +2983,18 @@ function renderExpenses(){
 function addExpense(){
   const date=document.getElementById('e_date').value||new Date().toISOString().slice(0,10);
   const desc=document.getElementById('e_desc').value.trim();
-  const tags=document.getElementById('e_type').value.split(',').map(s=>s.trim()).filter(Boolean);
+  const tags=[pickerVal('e_type')].filter(Boolean);
   const vendor=document.getElementById('e_vendor').value.trim();
   const amount=num(document.getElementById('e_amount').value);
   if(!amount){alert('Enter an amount.');return;}
   state.expenses.push({id:uid(),date,desc,tags:tags.length?tags:['Other'],vendor,amount});save();
-  document.getElementById('e_desc').value='';document.getElementById('e_type').value='';document.getElementById('e_vendor').value='';document.getElementById('e_amount').value='';
+  document.getElementById('e_desc').value='';setPicker('e_type','');document.getElementById('e_vendor').value='';document.getElementById('e_amount').value='';
   renderStatements();
 }
 function delExpense(id){state.expenses=state.expenses.filter(e=>e.id!==id);save();renderStatements();}
 function renderStatements(){
   if(!document.getElementById('e_date').value)document.getElementById('e_date').value=new Date().toISOString().slice(0,10);
+  const _pe=document.getElementById('e_type');if(_pe&&_pe.value!=='__new__')setPicker('e_type',_pe.value);
   renderIncomeStatement();renderTaxReport();renderExpenses();
 }
 
@@ -2908,7 +3021,6 @@ function computeMiniCalc(){
 }
 function renderHome(){
   renderInsightStats();
-  computeMiniCalc();
   renderTodo();
   ebayRefresh();
   requestAnimationFrame(renderCharts);
@@ -2944,24 +3056,26 @@ function handleEbayReturn(){
   history.replaceState({},'',location.pathname);
 }
 function renderTodo(){
-  const todos=[];
+  const row=(it,t,badge,msg,click)=>`<div class="lbrow" style="cursor:pointer" onclick="${click}"><span class="lbrank" style="background:${badge.bg};color:${badge.fg}">${badge.t}</span><span class="lbimg">${it.img?`<img src="${it.img}">`:`<span class="lbph">${esc((it.label||'?').toUpperCase())}</span>`}</span><span class="lbname"><b>${esc(it.name)}</b><span class="hint">#${itemRef(t,it)} · ${esc(msg)}</span></span><span class="lbval" style="color:var(--accent)">›</span></div>`;
+  const fix=[];
   flatItems().forEach(({t,it})=>{
-    if(it.status==='sold'&&hasSaleData(it)&&!isLocalBroker(it.sale&&it.sale.broker)&&!(it.sale&&num(it.sale.shipping)>0))todos.push({t,it,msg:'Add the shipping cost you paid'});
-    else if(it.status==='sold'&&!hasSaleData(it))todos.push({t,it,msg:'Add sale details (price & fees)'});
+    if(it.status==='sold'&&hasSaleData(it)&&!isLocalBroker(it.sale&&it.sale.broker)&&!(it.sale&&num(it.sale.shipping)>0))fix.push({t,it,msg:'Add the shipping cost you paid'});
+    else if(it.status==='sold'&&!hasSaleData(it))fix.push({t,it,msg:'Add sale details (price & fees)'});
   });
-  const inc=flatItems().filter(({it})=>it.status==='incoming').length;
-  const unl=flatItems().filter(({it})=>it.status==='unlisted').length;
-  const cc=document.getElementById('todoCount');
-  const extra=[inc?`${inc} incoming`:'',unl?`${unl} unlisted`:''].filter(Boolean).join(' · ');
-  if(cc)cc.textContent=todos.length?`${todos.length} item${todos.length===1?'':'s'} needing attention`:(extra?`All caught up · ${extra}`:'All caught up 🎉');
-  let h='';
-  if(!todos.length&&!inc&&!unl){h='<div class="hint" style="padding:16px">All caught up — nothing needs attention 🎉</div>';}
-  else{
-    h+=todos.map(({t,it,msg})=>`<div class="lbrow" style="cursor:pointer" onclick="openSale('${t.id}','${it.id}')"><span class="lbrank" style="background:#f59e0b22;color:#f6c065">!</span><span class="lbimg">${it.img?`<img src="${it.img}">`:`<span class="lbph">${esc((it.label||'?').toUpperCase())}</span>`}</span><span class="lbname"><b>${esc(it.name)}</b><span class="hint">#${itemRef(t,it)} · ${esc(msg)}</span></span><span class="lbval" style="color:var(--accent)">Fix ›</span></div>`).join('');
-    if(unl)h+=`<div class="lbrow" style="cursor:pointer" onclick="filterToUnlisted()"><span class="lbrank" style="background:#f59e0b22;color:#f59e0b">${unl}</span><span class="lbname"><b>Unlisted items</b><span class="hint">in hand — not listed for sale yet</span></span><span class="lbval" style="color:var(--accent)">View ›</span></div>`;
-    if(inc)h+=`<div class="lbrow" style="cursor:pointer" onclick="filterToIncoming()"><span class="lbrank" style="background:#eab30822;color:#eab308">${inc}</span><span class="lbname"><b>Incoming items</b><span class="hint">paid, shipping to you — not received yet</span></span><span class="lbval" style="color:var(--accent)">View ›</span></div>`;
+  const unl=flatItems().filter(({it})=>it.status==='unlisted');
+  const inc=flatItems().filter(({it})=>it.status==='incoming');
+  const sc=document.getElementById('todoSoldCount'),cc=document.getElementById('todoCount');
+  if(sc)sc.textContent=fix.length?`${fix.length} sold listing${fix.length===1?'':'s'} to complete`:'Nothing missing';
+  if(cc)cc.textContent=[unl.length?`${unl.length} unlisted`:'',inc.length?`${inc.length} incoming`:''].filter(Boolean).join(' · ')||'All clear';
+  const ls=document.getElementById('homeTodoSold');
+  if(ls)ls.innerHTML=fix.length?fix.map(({t,it,msg})=>row(it,t,{bg:'#f59e0b22',fg:'#f6c065',t:'!'},msg,`openSale('${t.id}','${it.id}')`)).join(''):'<div class="hint" style="padding:16px">All sales have their details 🎉</div>';
+  const rs=document.getElementById('homeTodo');
+  if(rs){
+    let h='';
+    h+=unl.map(({t,it})=>row(it,t,{bg:'#f59e0b22',fg:'#f59e0b',t:'U'},'Unlisted — in hand, not listed yet','filterToUnlisted()')).join('');
+    h+=inc.map(({t,it})=>row(it,t,{bg:'#eab30822',fg:'#eab308',t:'I'},'Incoming — not received yet','filterToIncoming()')).join('');
+    rs.innerHTML=h||'<div class="hint" style="padding:16px">Nothing to list or receive 🎉</div>';
   }
-  document.getElementById('homeTodo').innerHTML=h;
 }
 function filterToIncoming(){filterStatuses=new Set(['incoming']);filterCats=new Set();filterPeriod='all';switchPage('inv');}
 function filterToUnlisted(){filterStatuses=new Set(['unlisted']);filterCats=new Set();filterPeriod='all';switchPage('inv');}
@@ -3171,7 +3285,40 @@ function saveSale(){if(!saleRef)return;const s=readSale();const cost=num(documen
 function markUnsold(){if(!saleRef)return;saleRef.it.sale=null;saleRef.it.status='listed';save();renderAll();closeSale();}
 
 /* ---------------- transaction modal ---------------- */
-function refreshLists(){document.getElementById('catlist').innerHTML=allTypes().map(c=>`<option value="${esc(c)}">`).join('');document.getElementById('brokerlist').innerHTML=allBrokers().map(c=>`<option value="${esc(c)}">`).join('');document.getElementById('sourcelist').innerHTML=allSources().map(c=>`<option value="${esc(c)}">`).join('');document.getElementById('paymethodlist').innerHTML=allPaymentMethods().map(c=>`<option value="${esc(c)}">`).join('');document.getElementById('handofflist').innerHTML=allHandoffs().map(c=>`<option value="${esc(c)}">`).join('');}
+const PICK_SEEDS={m_source:['Ebay','Facebook Marketplace','Gumtree','Cash Converters','In person'],m_payment:['Cash','Bank Transfer','PayPal','Card'],m_handoff:['Pickup','Delivered','Posted','Met in person']};
+function pickerList(id){
+  if(id==='m_source')return [...PICK_SEEDS.m_source,...allSources()];
+  if(id==='m_payment')return [...PICK_SEEDS.m_payment,...allPaymentMethods()];
+  if(id==='m_handoff')return [...PICK_SEEDS.m_handoff,...allHandoffs()];
+  if(id==='e_type')return [...[...document.querySelectorAll('#exptypes option')].map(o=>o.value||o.textContent),...allExpTags()];
+  return [];
+}
+/* dropdown with "+ Add new…" — new value is typed into an inline box, saved with the form */
+function fillPicker(id,list,val){
+  const sel=document.getElementById(id);if(!sel)return;
+  const cur=val!==undefined?val:(sel.value==='__new__'?'':sel.value);
+  const seen=new Set(),opts=[];
+  [...list,...(cur?[cur]:[])].forEach(o=>{const k=String(o).trim().toLowerCase();if(k&&!seen.has(k)){seen.add(k);opts.push(String(o).trim());}});
+  opts.sort((a,b)=>a.localeCompare(b));
+  sel.innerHTML='<option value="">— Select —</option>'+opts.map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join('')+'<option value="__new__">＋ Add new…</option>';
+  sel.value=cur||'';
+  const inp=sel.parentNode.querySelector('.pnew');if(inp){inp.style.display='none';inp.value='';}
+}
+function setPicker(id,val){fillPicker(id,pickerList(id),val||'');}
+function pickerChange(sel){
+  const inp=sel.parentNode.querySelector('.pnew');if(!inp)return;
+  if(sel.value==='__new__'){inp.style.display='block';inp.focus();}else{inp.style.display='none';inp.value='';}
+}
+function pickerVal(id){
+  const sel=document.getElementById(id);if(!sel)return '';
+  if(sel.value==='__new__'){const inp=sel.parentNode.querySelector('.pnew');return inp?inp.value.trim():'';}
+  return sel.value;
+}
+function refreshLists(){
+  document.getElementById('catlist').innerHTML=allTypes().map(c=>`<option value="${esc(c)}">`).join('');
+  document.getElementById('brokerlist').innerHTML=allBrokers().map(c=>`<option value="${esc(c)}">`).join('');
+  ['m_source','m_payment','m_handoff'].forEach(id=>setPicker(id,''));
+}
 function openModal(txnId){
   editingId=txnId||null;refreshLists();
   document.getElementById('modaltitle').textContent=txnId?'Edit transaction':'Add transaction';
@@ -3180,12 +3327,12 @@ function openModal(txnId){
   if(txnId){
     const t=state.transactions.find(x=>x.id===txnId);
     document.getElementById('m_date').value=t.date;document.getElementById('m_txn').value=t.txnNumber;
-    document.getElementById('m_price').value=t.price;document.getElementById('m_source').value=t.source||'';document.getElementById('m_payment').value=t.paymentMethod||'';document.getElementById('m_handoff').value=t.handoff||'';document.getElementById('m_note').value=t.note||'';
+    document.getElementById('m_price').value=t.price;setPicker('m_source',t.source);setPicker('m_payment',t.paymentMethod);setPicker('m_handoff',t.handoff);document.getElementById('m_note').value=t.note||'';
     t.items.forEach(it=>addItemRow(it));
   }else{
     document.getElementById('m_date').value=new Date().toISOString().slice(0,10);
     document.getElementById('m_txn').value=Math.max(0,...state.transactions.map(t=>Number(t.txnNumber)||0))+1;
-    document.getElementById('m_price').value='';document.getElementById('m_source').value='';document.getElementById('m_payment').value='';document.getElementById('m_handoff').value='';document.getElementById('m_note').value='';addItemRow();
+    document.getElementById('m_price').value='';setPicker('m_source','');setPicker('m_payment','');setPicker('m_handoff','');document.getElementById('m_note').value='';addItemRow();
   }
   updateTally();document.getElementById('overlay').classList.add('show');
 }
@@ -3214,7 +3361,7 @@ function addItemRow(it,afterEl){
     </div>
     <div class="row2">
       <div class="field"><label>Status</label><select class="i_status">${STATUSES.map(s=>`<option value="${s.id}" ${it&&it.status===s.id?'selected':(!it&&s.id==='incoming'?'selected':'')}>${s.label}</option>`).join('')}</select></div>
-      <div class="field"><label>Tags / type (Enter to add — first = type)</label><div class="tagedit"></div></div>
+      <div class="field"><label>Type (first = main type)</label><div class="tagedit"></div></div>
       <label class="toggle"><input type="checkbox" class="i_bundle" ${it&&it.isBundle?'checked':''}> Bundle</label>
       <button class="smallbtn" onclick="duplicateItemRow(this)">Duplicate</button>
       <button class="smallbtn" style="color:var(--danger)" onclick="this.closest('.itemedit').remove();updateTally()">Remove</button>
@@ -3262,17 +3409,28 @@ function splitEvenly(){
 }
 function renderTagEditor(div){
   const wrap=div.querySelector('.tagedit');const tags=JSON.parse(div.dataset.tags||'[]');
-  wrap.innerHTML=tags.map(tg=>`<span class="tag" style="background:${hashColor(tg)}">${esc(tg)}<span class="tagx" onclick="removeTag(this)">✕</span></span>`).join('')+`<input list="catlist" placeholder="add type/tag…">`;
-  const inp=wrap.querySelector('input');
-  inp.addEventListener('keydown',e=>{
-    if(e.key==='Enter'&&e.target.value.trim()){e.preventDefault();const arr=JSON.parse(div.dataset.tags||'[]');arr.push(e.target.value.trim());div.dataset.tags=JSON.stringify(arr);renderTagEditor(div);div.querySelector('.tagedit input').focus();}
-    else if(e.key==='Backspace'&&!e.target.value){const arr=JSON.parse(div.dataset.tags||'[]');arr.pop();div.dataset.tags=JSON.stringify(arr);renderTagEditor(div);div.querySelector('.tagedit input').focus();}
-  });
+  const known=new Set(allTypes());
+  document.querySelectorAll('#itemsContainer .itemedit').forEach(r=>JSON.parse(r.dataset.tags||'[]').forEach(x=>known.add(x)));
+  const avail=[...known].filter(x=>!tags.some(t=>t.toLowerCase()===x.toLowerCase())).sort((a,b)=>a.localeCompare(b));
+  wrap.innerHTML=tags.map(tg=>`<span class="tag" style="background:${hashColor(tg)}">${esc(tg)}<span class="tagx" onclick="removeTag(this)">✕</span></span>`).join('')+
+    `<select class="tagpick"><option value="">${tags.length?'＋ Add tag…':'Select type…'}</option>${avail.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('')}<option value="__new__">＋ Add new…</option></select><input class="tagnew" placeholder="New type, press Enter" style="display:none">`;
+  const sel=wrap.querySelector('.tagpick'),inp=wrap.querySelector('.tagnew');
+  const add=v=>{
+    v=String(v||'').trim();if(!v)return;
+    const canon=[...known].find(x=>x.toLowerCase()===v.toLowerCase())||v;
+    const arr=JSON.parse(div.dataset.tags||'[]');
+    if(!arr.some(x=>x.toLowerCase()===canon.toLowerCase()))arr.push(canon);
+    div.dataset.tags=JSON.stringify(arr);
+    document.querySelectorAll('#itemsContainer .itemedit').forEach(renderTagEditor);
+  };
+  sel.addEventListener('change',()=>{if(sel.value==='__new__'){inp.style.display='block';inp.focus();}else if(sel.value){add(sel.value);}});
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();add(inp.value);}else if(e.key==='Escape'){inp.style.display='none';inp.value='';sel.value='';}});
+  inp.addEventListener('blur',()=>{if(inp.value.trim())add(inp.value);});
 }
 function removeTag(el){const div=el.closest('.itemedit');const span=el.closest('.tag');const idx=[...div.querySelectorAll('.tagedit .tag')].indexOf(span);const arr=JSON.parse(div.dataset.tags||'[]');arr.splice(idx,1);div.dataset.tags=JSON.stringify(arr);renderTagEditor(div);}
 function saveTxn(){
   const date=document.getElementById('m_date').value;const txnNumber=document.getElementById('m_txn').value.trim();
-  const price=parseFloat(document.getElementById('m_price').value)||0;const source=document.getElementById('m_source').value.trim();const paymentMethod=document.getElementById('m_payment').value.trim();const handoff=document.getElementById('m_handoff').value.trim();const note=document.getElementById('m_note').value.trim();
+  const price=parseFloat(document.getElementById('m_price').value)||0;const source=pickerVal('m_source');const paymentMethod=pickerVal('m_payment');const handoff=pickerVal('m_handoff');const note=document.getElementById('m_note').value.trim();
   if(!txnNumber){alert('Enter a transaction number.');return;}
   const items=[...document.querySelectorAll('#itemsContainer .itemedit')].map(div=>{
     const label=div.querySelector('.i_label').value.trim()||'a';const expv=div.querySelector('.i_exp').value;
