@@ -386,6 +386,17 @@
   .iconbtn{border-radius:999px}
   #bulkbar{border-radius:999px;padding:6px 14px;margin-bottom:8px}
   @media(max-width:760px){main{padding:10px 10px 66px}.pill{padding:5px 12px;min-width:0}}
+
+  /* ===== deal contents popup ===== */
+  .dealmodal{width:760px}
+  .dv-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+  .dv-head h2{margin:0 0 4px}
+  .dv-sum{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .dv-chip{padding:4px 12px;border-radius:999px;border:1px solid rgba(56,189,248,.2);background:rgba(10,16,32,.7);font-size:12px;color:var(--muted)}
+  .dv-chip b{color:var(--txt);font-variant-numeric:tabular-nums}
+  .dv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .dv-grid .gimg{cursor:default}
+  @media(max-width:620px){.dv-grid{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
@@ -2263,6 +2274,13 @@
 <datalist id="handofflist"><option value="Pickup"></option><option value="Delivered"></option><option value="Posted"></option><option value="Met in person"></option></datalist>
 <datalist id="exptypes"><option>Shipping supplies</option><option>Postage</option><option>Platform fees</option><option>Subscriptions</option><option>Equipment</option><option>Travel</option><option>Storage</option><option>Repairs</option><option>Other</option></datalist>
 
+<!-- deal contents popup -->
+<div class="overlay" id="dealOverlay">
+  <div class="modal dealmodal">
+    <div id="dealViewBody"></div>
+  </div>
+</div>
+
 <!-- transaction modal -->
 <div class="overlay" id="overlay">
   <div class="modal">
@@ -2882,11 +2900,32 @@ function dealsHtml(){
   return rows.map(({t,s},i)=>{
     const pct=s.estProfit>0?Math.max(0,Math.min(100,s.real/s.estProfit*100)):(s.real>0?100:0);
     const done=s.estProfit>0&&s.real>=s.estProfit;
-    return `<div class="lbrow"><span class="lbrank r${i+1}">${i+1}</span><span class="dealnum">#${esc(t.txnNumber)}</span>`+
+    return `<div class="lbrow" style="cursor:pointer" title="View deal contents" onclick="openDealView('${t.id}')"><span class="lbrank r${i+1}">${i+1}</span><span class="dealnum">#${esc(t.txnNumber)}</span>`+
       `<span class="lbname"><b>Deal #${esc(t.txnNumber)}</b><span class="hint">Spent ${money0(s.spent)} · expected ${s.estProfit>=0?'+':'−'}${money0(Math.abs(s.estProfit))} · ${s.soldN}/${s.n} sold${s.noExp?` · ${s.noExp} w/o est.`:''}</span></span>`+
       `<span class="dealprof"><span class="big ${s.real>=0?'pos':'neg'}">${money0(s.real)} <small>/ ${money0(s.estProfit)}</small></span><span class="pbar"><i class="${done?'done':''}" style="width:${pct.toFixed(0)}%"></i></span></span></div>`;
   }).join('');
 }
+function openDealView(id){
+  const t=state.transactions.find(x=>x.id===id);if(!t)return;
+  const s=dealStats(t);
+  const card=it=>{
+    const st=STATUS[it.status]||STATUSES[2];
+    const img=it.img?`<img src="${it.img}" alt="">`:`<span class="ph">${esc((it.label||'?').toUpperCase())}</span>`;
+    const tags=(it.tags||[]).map(tg=>`<span class="tag sm" style="background:${hashColor(tg)}">${esc(tg)}</span>`).join('');
+    return `<div class="gcard"><div class="gimg">${img}<div class="gtop"><span class="gref">#${esc(itemRef(t,it))}</span><span class="statusbadge sm" style="background:rgba(6,9,18,.82);color:${st.raw};border-color:${st.raw}88"><span class="dot" style="background:${st.raw}"></span>${st.label}</span></div></div>`+
+      `<div class="gbody"><div class="gname">${esc(it.name)}${it.isBundle?'<span class="bundletag">BUNDLE</span>':''}</div>${tags?`<div class="tags">${tags}</div>`:''}${soldMeta(t,it)}`+
+      `<div class="gfoot"><span><span class="price">${money(itemCost(t,it))}</span><div>${plCellHtml(t,it)}</div></span></div></div></div>`;
+  };
+  document.getElementById('dealViewBody').innerHTML=
+    `<div class="dv-head"><div><h2>Deal #${esc(t.txnNumber)}</h2><div class="hint">${fmtDate(t.date)}${t.source?' · '+esc(t.source):''}${t.paymentMethod?' · '+esc(t.paymentMethod):''}${t.handoff?' · '+esc(t.handoff):''}${t.note?' · '+esc(t.note):''}</div></div>`+
+    `<div style="display:flex;gap:8px"><button class="pill" onclick="closeDealView();openModal('${t.id}')">Edit deal</button><button class="pill" onclick="closeDealView()">Close</button></div></div>`+
+    `<div class="dv-sum"><span class="dv-chip">Spent <b>${money0(s.spent)}</b></span><span class="dv-chip">Expected profit <b>${s.estProfit>=0?'+':'−'}${money0(Math.abs(s.estProfit))}</b></span><span class="dv-chip">Profit so far <b class="${s.real>=0?'pos':'neg'}">${money0(s.real)}</b></span><span class="dv-chip"><b>${s.soldN}/${s.n}</b> sold</span></div>`+
+    `<div class="dv-grid">${t.items.map(card).join('')}</div>`;
+  document.getElementById('dealOverlay').classList.add('show');
+}
+function closeDealView(){document.getElementById('dealOverlay').classList.remove('show');}
+document.getElementById('dealOverlay').addEventListener('click',e=>{if(e.target.id==='dealOverlay')closeDealView();});
+
 function renderLeaderboards(){
   const sold=flatItems().filter(r=>hasSaleData(r.it));
   const byProfit=[...sold].sort((a,b)=>saleProfit(b.t,b.it)-saleProfit(a.t,a.it)).slice(0,10);
