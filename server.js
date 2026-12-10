@@ -117,6 +117,10 @@ const EBAY_RUNAME = (process.env.EBAY_RUNAME || '').trim();
 const EBAY_VERIFICATION_TOKEN = (process.env.EBAY_VERIFICATION_TOKEN || '').trim();
 const APP_URL = (process.env.APP_URL || 'https://williams.up.railway.app').replace(/\/$/, '');
 const EBAY_SCOPES = 'https://api.ebay.com/oauth/api_scope/sell.fulfillment.readonly https://api.ebay.com/oauth/api_scope/sell.finances';
+// The base api_scope is added at connect time so the read-only Trading API call (GetMyeBaySelling, used
+// to read your active listings' prices for the FB lot lists) is authorised. Token refreshes send no scope,
+// so they keep whatever was consented — an older connection keeps working exactly as before.
+const EBAY_CONSENT_SCOPES = 'https://api.ebay.com/oauth/api_scope ' + EBAY_SCOPES;
 let memTok = null;
 
 async function ebayLoadTok() {
@@ -175,7 +179,7 @@ async function ebayAccessToken() {
   const t = await ebayLoadTok();
   if (!t || !t.refresh_token) return null;
   if (t.access_token && t.expires_at && Date.now() < Number(t.expires_at) - 60000) return t.access_token;
-  const j = await ebayTokenRequest({ grant_type: 'refresh_token', refresh_token: t.refresh_token, scope: EBAY_SCOPES });
+  const j = await ebayTokenRequest({ grant_type: 'refresh_token', refresh_token: t.refresh_token });
   const nt = { refresh_token: t.refresh_token, access_token: j.access_token, expires_at: Date.now() + (j.expires_in * 1000) };
   await ebaySaveTok(nt);
   return nt.access_token;
@@ -210,7 +214,7 @@ app.get('/api/ebay/connect', auth, (req, res) => {
   if (!EBAY_CLIENT_ID || !EBAY_RUNAME) return res.status(400).json({ error: 'eBay keys not configured yet' });
   const state = crypto.randomBytes(8).toString('hex');
   const url = 'https://auth.ebay.com/oauth2/authorize?' + new URLSearchParams({
-    client_id: EBAY_CLIENT_ID, response_type: 'code', redirect_uri: EBAY_RUNAME, scope: EBAY_SCOPES, state
+    client_id: EBAY_CLIENT_ID, response_type: 'code', redirect_uri: EBAY_RUNAME, scope: EBAY_CONSENT_SCOPES, state
   }).toString();
   res.json({ url });
 });
@@ -379,6 +383,249 @@ app.get('/api/ebay/debug', async (req, res) => {
     if (sku) txns = txns.filter(t => t.refs.some(r => [...ids].some(id => r.includes(id))) || t.lineFees.some(f => /AD_FEE/i.test(f)));
     res.json({ connected: true, totalOrders: o.total, finances: tx.error || 'ok', orders, relatedTransactions: txns.slice(0, 40) });
   } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+/* ===================== eBay active-listing prices (read-only) ===================== */
+// Reads your ACTIVE eBay listings with the Trading API's GetMyeBaySelling call (read-only — it never
+// lists, edits or ends anything). Each listing's custom label (SKU) holds item refs ("34a" or "34a, 45c"),
+// so every ref in a listing's SKU gets that listing's current price. Cached for 10 minutes.
+let ebayPriceCache = { at: 0, prices: null, error: null };
+function xmlTag(xml, tag) { const m = xml.match(new RegExp('<' + tag + '(?:\\s[^>]*)?>([\\s\\S]*?)</' + tag + '>')); return m ? m[1] : null; }
+function xmlDecode(s) { return String(s || '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&'); }
+async function ebayActivePrices(force) {
+  if (!force && ebayPriceCache.prices && Date.now() - ebayPriceCache.at < 10 * 60 * 1000) return ebayPriceCache;
+  try {
+    const at = await ebayAccessToken();
+    if (!at) throw new Error('eBay not connected');
+    const prices = {};
+    let pages = 1;
+    for (let page = 1; page <= pages && page <= 20; page++) {
+      const body = '<?xml version="1.0" encoding="utf-8"?><GetMyeBaySellingRequest xmlns="urn:ebay:apis:eBLBaseComponents">' +
+        '<ActiveList><Include>true</Include><Pagination><EntriesPerPage>200</EntriesPerPage><PageNumber>' + page + '</PageNumber></Pagination></ActiveList>' +
+        '<SoldList><Include>false</Include></SoldList><UnsoldList><Include>false</Include></UnsoldList></GetMyeBaySellingRequest>';
+      const r = await fetch('https://api.ebay.com/ws/api.dll', {
+        method: 'POST',
+        headers: { 'X-EBAY-API-IAF-TOKEN': at, 'X-EBAY-API-CALL-NAME': 'GetMyeBaySelling', 'X-EBAY-API-SITEID': '15', 'X-EBAY-API-COMPATIBILITY-LEVEL': '1225', 'Content-Type': 'text/xml' },
+        body
+      });
+      const xml = await r.text();
+      const ack = xmlTag(xml, 'Ack');
+      if (!r.ok || ack === 'Failure') throw new Error('eBay listings: ' + xmlDecode(xmlTag(xml, 'LongMessage') || xmlTag(xml, 'ShortMessage') || ('HTTP ' + r.status)));
+      const active = xmlTag(xml, 'ActiveList') || '';
+      const tp = Number(xmlTag(xmlTag(active, 'PaginationResult') || '', 'TotalNumberOfPages') || 1);
+      pages = Math.max(1, tp);
+      const items = active.match(/<Item>[\s\S]*?<\/Item>/g) || [];
+      items.forEach(x => {
+        const sku = xmlDecode(xmlTag(x, 'SKU') || '').toLowerCase();
+        if (!sku) return;
+        const ss = xmlTag(x, 'SellingStatus') || '';
+        const price = Number(xmlTag(ss, 'CurrentPrice') || xmlTag(x, 'BuyItNowPrice') || 0);
+        if (!(price > 0)) return;
+        sku.split(',').map(s => s.trim()).filter(Boolean).forEach(ref => { prices[ref] = { price, itemId: xmlTag(x, 'ItemID') || '' }; });
+      });
+    }
+    ebayPriceCache = { at: Date.now(), prices, error: null };
+  } catch (e) {
+    // keep the last good prices if we have them, but report the error
+    ebayPriceCache = { at: Date.now(), prices: ebayPriceCache.prices, error: e.message };
+  }
+  return ebayPriceCache;
+}
+
+/* ===================== Facebook Marketplace per-deal game listings ===================== */
+// One Facebook listing per (deal, type): e.g. deal 105's DS games in one listing, its PS4 games in another.
+// A deal is "complete" once none of its (non-void) items is still incoming or unlisted. From then on, each of
+// its type groups with at least `minGames` games becomes "ready", and the scheduled Claude task creates the
+// Facebook listing (with photos) and reports back the listing id. After that, the description's list block
+//    ✅ AVAILABLE (n)  — the group's games still listed (eBay listed price, else expected)
+//    ❌ RECENTLY SOLD  — the group's games that have sold, newest first
+//    🔄 List updated DD/MM
+// is kept current. Text above "✅ AVAILABLE" / below the "🔄 List updated" line is left alone.
+// Settings live in state.fbDeals (edited on the "FB Listings" tab). What has been created/pushed on Facebook is
+// stored in its own table (fb_deal_listing), NOT in the app state, so whole-state saves never overwrite it.
+const FB_START = '✅ AVAILABLE';
+const FB_END = '🔄 List updated';
+const FB_DEFAULT_INTRO = '{platform} games for sale — prices listed below, message me for any of them.\n\nGot other listings on my page as well with other games.\n\nPickup Taringa 4068 or can Post if covered.';
+let memFbDeal = {};
+let fbTableReady = false;
+async function fbTable() {
+  if (!pool || fbTableReady) return;
+  await pool.query('CREATE TABLE IF NOT EXISTS fb_deal_listing (key TEXT PRIMARY KEY, listing_id TEXT, created_at TIMESTAMPTZ, hash TEXT, pushed_at TIMESTAMPTZ)');
+  fbTableReady = true;
+}
+async function fbLoadRecs() {
+  if (!pool) return memFbDeal;
+  await fbTable();
+  const r = await pool.query('SELECT key, listing_id, created_at, hash, pushed_at FROM fb_deal_listing');
+  const o = {}; r.rows.forEach(x => { o[x.key] = { listingId: x.listing_id, createdAt: x.created_at, hash: x.hash, pushedAt: x.pushed_at }; }); return o;
+}
+async function fbSaveRec(key, fields) {
+  if (!pool) { memFbDeal[key] = Object.assign(memFbDeal[key] || {}, fields); return; }
+  await fbTable();
+  if (fields.listingId !== undefined) {
+    await pool.query('INSERT INTO fb_deal_listing(key,listing_id,created_at,hash,pushed_at) VALUES($1,$2,now(),$3,now()) ON CONFLICT(key) DO UPDATE SET listing_id=$2,created_at=now(),hash=$3,pushed_at=now()', [key, fields.listingId, fields.hash || null]);
+  } else {
+    await pool.query('UPDATE fb_deal_listing SET hash=$2, pushed_at=now() WHERE key=$1', [key, fields.hash || null]);
+  }
+}
+async function fbForgetRec(key) {
+  if (!pool) { delete memFbDeal[key]; return; }
+  await fbTable(); await pool.query('DELETE FROM fb_deal_listing WHERE key=$1', [key]);
+}
+function fbMoney(n) { n = Math.round(Number(n) * 100) / 100; return '$' + (Number.isInteger(n) ? String(n) : n.toFixed(2)); }
+function fbTodayAU() { return new Date().toLocaleDateString('en-AU', { day: '2-digit', month: '2-digit', timeZone: 'Australia/Brisbane' }); }
+function fbSplit(s) { return String(s || '').split(',').map(x => x.trim()).filter(Boolean); }
+function fbPlatform(type) {
+  const m = { 'ds games': 'DS / 3DS', 'nintendo 64': 'N64', 'gamecube': 'GameCube', 'sega': 'SEGA', 'xbox': 'Xbox', 'gameboy': 'Game Boy' };
+  const k = String(type || '').toLowerCase();
+  return m[k] || String(type || '').replace(/\s+games?$/i, '');
+}
+function fbTitle(type, names) {
+  const head = fbPlatform(type) + ' Games – ';
+  let out = head, n = 0;
+  for (const nm of names) {
+    const part = (n ? ', ' : '') + nm;
+    if ((out + part).length > 88) break;
+    out += part; n++;
+  }
+  if (!n) out = head + names[0].slice(0, 80);
+  if (n < names.length) out += ' + more';
+  return out;
+}
+function fbSettings(state) {
+  const s = Object.assign({ enabled: false, fromDeal: null, types: [], exclude: 'console, controller, oled, 500gb', minGames: 2, soldCount: 15, showPrices: true, intro: FB_DEFAULT_INTRO, include: [], skip: [] }, (state && state.fbDeals) || {});
+  s.minGames = Math.max(1, Number(s.minGames) || 1);
+  s.soldCount = Math.max(0, Math.min(50, Number(s.soldCount != null ? s.soldCount : 15)));
+  return s;
+}
+function fbBlock(avail, sold, cfg) {
+  const lines = [FB_START + ' (' + avail.length + ')'];
+  if (!avail.length) lines.push('All sold — check my other listings!');
+  avail.forEach(a => lines.push('• ' + a.name + (cfg.showPrices !== false && a.price != null ? ' – ' + fbMoney(a.price) : '')));
+  const recent = sold.slice(0, cfg.soldCount);
+  if (recent.length) { lines.push('', '❌ RECENTLY SOLD'); recent.forEach(x => lines.push('• ' + x.name)); }
+  const core = lines.join('\n');
+  return { core, hash: crypto.createHash('sha1').update(core).digest('hex').slice(0, 16), block: core + '\n\n' + FB_END + ' ' + fbTodayAU() };
+}
+function buildFbDeals(state, prices, recs) {
+  const cfg = fbSettings(state);
+  const types = new Set((cfg.types || []).map(t => String(t).toLowerCase()));
+  const excl = fbSplit(cfg.exclude).map(x => x.toLowerCase());
+  const include = new Set(cfg.include || []), skip = new Set(cfg.skip || []);
+  const groups = [];
+  (state.transactions || []).forEach(t => {
+    const items = (t.items || []).filter(it => it.status !== 'void');
+    // only GAMES count: items of the chosen types whose names aren't excluded (consoles etc. don't hold a deal up)
+    const games = items.filter(it => {
+      const ty = (it.tags && it.tags[0]) || '';
+      const name = String(it.name || '').trim();
+      return name && types.has(ty.toLowerCase()) && !excl.some(w => name.toLowerCase().includes(w));
+    });
+    const pending = games.filter(it => it.status === 'incoming' || it.status === 'unlisted');
+    const byType = {};
+    games.forEach(it => { const ty = it.tags[0]; (byType[ty] = byType[ty] || []).push(it); });
+    Object.entries(byType).forEach(([ty, its]) => {
+      if (its.length < cfg.minGames) return;
+      const key = String(t.txnNumber) + '|' + ty;
+      const avail = [], sold = [];
+      its.forEach(it => {
+        const ref = String(t.txnNumber) + String(it.label || '').toLowerCase();
+        if (it.status === 'sold') sold.push({ ref, name: it.name.trim(), date: (it.sale && it.sale.date) || t.date || '' });
+        else {
+          let price = null, src = null;
+          if (prices && prices[ref]) { price = prices[ref].price; src = 'ebay'; }
+          else if (it.expected != null && it.expected !== '' && Number(it.expected) > 0) { price = Number(it.expected); src = 'expected'; }
+          avail.push({ ref, label: String(it.label || ''), name: it.name.trim(), price, src, status: it.status });
+        }
+      });
+      avail.sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
+      sold.sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.ref.localeCompare(a.ref));
+      const num = Number(t.txnNumber) || 0;
+      const scope = (cfg.fromDeal != null && num >= Number(cfg.fromDeal)) ? 'auto' : include.has(key) ? 'included' : 'older';
+      const rec = recs[key] || null;
+      const b = fbBlock(avail, sold, cfg);
+      let status;
+      if (rec && rec.listingId) status = 'live';
+      else if (skip.has(key)) status = 'skipped';
+      else if (pending.length) status = 'waiting';
+      else if (avail.length < cfg.minGames) status = 'soldout';   // nothing (or too few) left to post
+      else if (scope === 'older') status = 'older';
+      else status = cfg.enabled ? 'ready' : 'paused';
+      // older deals only show up when there's something you could still post (or you skipped/posted them)
+      if (scope === 'older' && !['older', 'live', 'skipped'].includes(status)) return;
+      const platform = fbPlatform(ty);
+      groups.push({
+        key, deal: String(t.txnNumber), dealDate: t.date || '', type: ty, platform, scope, status,
+        pendingCount: pending.length,
+        title: fbTitle(ty, avail.length ? avail.map(a => a.name) : sold.map(x => x.name)),
+        intro: String(cfg.intro || FB_DEFAULT_INTRO).replace(/\{platform\}/g, platform),
+        block: b.block, hash: b.hash,
+        description: String(cfg.intro || FB_DEFAULT_INTRO).replace(/\{platform\}/g, platform) + '\n\n' + b.block,
+        available: avail, soldCount: sold.length,
+        priced: { ebay: avail.filter(a => a.src === 'ebay').length, expected: avail.filter(a => a.src === 'expected').length, none: avail.filter(a => a.price == null).length },
+        listingId: rec ? rec.listingId : null, createdAt: rec ? rec.createdAt : null, pushedAt: rec ? rec.pushedAt : null,
+        needsUpdate: !!(rec && rec.listingId && rec.hash !== b.hash)
+      });
+    });
+  });
+  groups.sort((a, b) => (Number(b.deal) || 0) - (Number(a.deal) || 0) || a.type.localeCompare(b.type));
+  return { settings: cfg, groups };
+}
+// Put a fresh block into an existing Facebook description, keeping your own text around it.
+function fbMerge(current, block) {
+  const cur = String(current || '').replace(/\r\n/g, '\n');
+  const s = cur.indexOf(FB_START);
+  if (s < 0) return (cur.trimEnd() ? cur.trimEnd() + '\n\n' : '') + block;
+  const before = cur.slice(0, s);
+  const e = cur.indexOf(FB_END, s);
+  let after = '';
+  if (e >= 0) { const nl = cur.indexOf('\n', e); after = nl >= 0 ? cur.slice(nl) : ''; }
+  return before + block + after;
+}
+function fbAuthed(req) { return req.headers['x-auth'] === TOKEN || passwordOk(req.query.pw); }
+
+// Every deal/type group, its status and its generated title/description.
+//   status: ready (create it now) · live (on Facebook; needsUpdate = list changed) · waiting (deal not fully listed yet)
+//           paused (auto-create is off) · older (before the start deal; can be added) · skipped · soldout
+app.get('/api/fb/deals', async (req, res) => {
+  if (!fbAuthed(req)) return res.status(401).json({ error: 'unauthorized' });
+  try {
+    const state = await loadStateInternal();
+    if (!state || !Array.isArray(state.transactions)) return res.status(400).json({ error: 'no inventory data' });
+    const pr = await ebayActivePrices(req.query.refresh === '1');
+    const out = buildFbDeals(state, pr.prices, await fbLoadRecs());
+    res.json(Object.assign(out, { prices: { ok: !!pr.prices && !pr.error, count: pr.prices ? Object.keys(pr.prices).length : 0, error: pr.error || null } }));
+  } catch (e) { console.error('fb deals:', e); res.status(500).json({ error: e.message }); }
+});
+// Merge helper for the updater: current description + block -> new description.
+app.post('/api/fb/merge', (req, res) => {
+  if (!fbAuthed(req)) return res.status(401).json({ error: 'unauthorized' });
+  const b = req.body || {};
+  res.json({ description: fbMerge(b.current, b.block) });
+});
+// The scheduled task reports a newly created listing ...
+app.post('/api/fb/deals/created', async (req, res) => {
+  if (!fbAuthed(req)) return res.status(401).json({ error: 'unauthorized' });
+  const b = req.body || {};
+  if (!b.key || !/^\d{6,}$/.test(String(b.listingId || ''))) return res.status(400).json({ error: 'key and numeric listingId required' });
+  try { await fbSaveRec(String(b.key), { listingId: String(b.listingId), hash: String(b.hash || '') }); res.json({ ok: true }); }
+  catch (e) { res.status(500).json({ error: e.message }); }
+});
+// ... and an updated description.
+app.post('/api/fb/deals/pushed', async (req, res) => {
+  if (!fbAuthed(req)) return res.status(401).json({ error: 'unauthorized' });
+  const b = req.body || {};
+  if (!b.key || !b.hash) return res.status(400).json({ error: 'key and hash required' });
+  try { await fbSaveRec(String(b.key), { hash: String(b.hash) }); res.json({ ok: true }); }
+  catch (e) { res.status(500).json({ error: e.message }); }
+});
+// Forget the Facebook listing link for a group (e.g. you deleted the listing and want it re-created).
+app.post('/api/fb/deals/forget', async (req, res) => {
+  if (!fbAuthed(req)) return res.status(401).json({ error: 'unauthorized' });
+  const b = req.body || {};
+  if (!b.key) return res.status(400).json({ error: 'key required' });
+  try { await fbForgetRec(String(b.key)); res.json({ ok: true }); }
+  catch (e) { res.status(500).json({ error: e.message }); }
 });
 
 app.get('/api/health', (req, res) => res.json({ ok: true, db: !!pool }));
