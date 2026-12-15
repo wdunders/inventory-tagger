@@ -437,14 +437,18 @@ async function ebayActivePrices(force) {
 // A deal is "complete" once none of its (non-void) items is still incoming or unlisted. From then on, each of
 // its type groups with at least `minGames` games becomes "ready", and the scheduled Claude task creates the
 // Facebook listing (with photos) and reports back the listing id. After that, the description's list block
-//    ✅ AVAILABLE (n)  — the group's games still listed (eBay listed price, else expected)
-//    ❌ RECENTLY SOLD  — the group's games that have sold, newest first
-//    🔄 List updated DD/MM
-// is kept current. Text above "✅ AVAILABLE" / below the "🔄 List updated" line is left alone.
+//    AVAILABLE (n)  — the group's games still listed (eBay listed price, else expected)
+//    RECENTLY SOLD  — the group's games that have sold, newest first
+//    Updated as of DD/MM
+// is kept current. Text above "AVAILABLE (n)" / below the "Updated as of" line is left alone.
 // Settings live in state.fbDeals (edited on the "FB Listings" tab). What has been created/pushed on Facebook is
 // stored in its own table (fb_deal_listing), NOT in the app state, so whole-state saves never overwrite it.
-const FB_START = '✅ AVAILABLE';
-const FB_END = '🔄 List updated';
+const FB_START = 'AVAILABLE';
+const FB_END = 'Updated as of';
+// Where the list block starts/ends in an existing description. Also matches the older wording, which had a symbol
+// in front and ended with "List updated", so those lists get replaced rather than duplicated.
+const FB_START_RE = /^(?:\u2705 ?)?AVAILABLE \(\d+\)/m;
+const FB_END_RE = /^(?:(?:\u{1F504} ?)?List updated|Updated as of) \d.*$/mu;
 const FB_DEFAULT_INTRO = '{platform} games for sale — prices listed below, message me for any of them.\n\nGot other listings on my page as well with other games.\n\nPickup Taringa 4068 or can Post if covered.';
 let memFbDeal = {};
 let fbTableReady = false;
@@ -503,7 +507,7 @@ function fbBlock(avail, sold, cfg) {
   if (!avail.length) lines.push('All sold — check my other listings!');
   avail.forEach(a => lines.push('• ' + a.name + (cfg.showPrices !== false && a.price != null ? ' – ' + fbMoney(a.price) : '')));
   const recent = sold.slice(0, cfg.soldCount);
-  if (recent.length) { lines.push('', '❌ RECENTLY SOLD'); recent.forEach(x => lines.push('• ' + x.name)); }
+  if (recent.length) { lines.push('', 'RECENTLY SOLD'); recent.forEach(x => lines.push('• ' + x.name)); }
   const core = lines.join('\n');
   return { core, hash: crypto.createHash('sha1').update(core).digest('hex').slice(0, 16), block: core + '\n\n' + FB_END + ' ' + fbTodayAU() };
 }
@@ -541,6 +545,7 @@ function buildFbDeals(state, prices, recs) {
       avail.sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
       sold.sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.ref.localeCompare(a.ref));
       const num = Number(t.txnNumber) || 0;
+      if (!avail.length && !(recs[key] && recs[key].listingId)) return;   // everything has sold and it was never posted: nothing to show
       const scope = (cfg.fromDeal != null && num >= Number(cfg.fromDeal)) ? 'auto' : include.has(key) ? 'included' : 'older';
       const rec = recs[key] || null;
       const b = fbBlock(avail, sold, cfg);
@@ -548,7 +553,6 @@ function buildFbDeals(state, prices, recs) {
       if (rec && rec.listingId) status = 'live';
       else if (skip.has(key)) status = 'skipped';
       else if (pending.length) status = 'waiting';
-      else if (avail.length < cfg.minGames) status = 'soldout';   // nothing (or too few) left to post
       else if (scope === 'older') status = 'older';
       else status = cfg.enabled ? 'ready' : 'paused';
       // older deals only show up when there's something you could still post (or you skipped/posted them)
@@ -574,19 +578,18 @@ function buildFbDeals(state, prices, recs) {
 // Put a fresh block into an existing Facebook description, keeping your own text around it.
 function fbMerge(current, block) {
   const cur = String(current || '').replace(/\r\n/g, '\n');
-  const s = cur.indexOf(FB_START);
+  const s = cur.search(FB_START_RE);
   if (s < 0) return (cur.trimEnd() ? cur.trimEnd() + '\n\n' : '') + block;
   const before = cur.slice(0, s);
-  const e = cur.indexOf(FB_END, s);
-  let after = '';
-  if (e >= 0) { const nl = cur.indexOf('\n', e); after = nl >= 0 ? cur.slice(nl) : ''; }
+  const m = cur.slice(s).match(FB_END_RE);
+  const after = m ? cur.slice(s + m.index + m[0].length) : '';
   return before + block + after;
 }
 function fbAuthed(req) { return req.headers['x-auth'] === TOKEN || passwordOk(req.query.pw); }
 
 // Every deal/type group, its status and its generated title/description.
 //   status: ready (create it now) · live (on Facebook; needsUpdate = list changed) · waiting (deal not fully listed yet)
-//           paused (auto-create is off) · older (before the start deal; can be added) · skipped · soldout
+//           paused (auto-create is off) · older (before the start deal; can be added) · skipped
 app.get('/api/fb/deals', async (req, res) => {
   if (!fbAuthed(req)) return res.status(401).json({ error: 'unauthorized' });
   try {

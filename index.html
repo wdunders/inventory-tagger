@@ -184,7 +184,10 @@
   .tally{display:flex;align-items:center;gap:10px;font-size:12.5px;margin:4px 0 10px;flex-wrap:wrap}
   .tally b{font-variant-numeric:tabular-nums}
   .itemedit{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}
-  .itemedit .row{display:grid;grid-template-columns:52px 1fr 104px 104px;gap:10px;align-items:end}
+  .itemedit .row{display:grid;grid-template-columns:52px 1fr 92px 104px auto;gap:10px;align-items:end}
+  .blanket{display:flex;gap:4px}
+  .itemedit .blanket button{padding:9px 8px;font-size:12.5px;border-radius:8px;min-width:38px}
+  .itemedit .blanket button.on{background:var(--accent);border-color:var(--accent);color:#fff}
   .itemedit .row2{display:grid;grid-template-columns:160px 1fr auto auto;gap:10px;align-items:end;margin-top:10px}
   .modalfoot{display:flex;justify-content:space-between;gap:10px;margin-top:18px;align-items:center}
   .smallbtn{font-size:12.5px;padding:6px 10px}
@@ -419,7 +422,7 @@
     <div class="brand">Williams</div>
     <div class="rightctl">
       <span id="syncBadge" style="font-size:11.5px;color:var(--muted);opacity:.55;transition:opacity .3s">Synced</span>
-      <button class="ghost iconbtn" id="themeBtn" onclick="toggleTheme()" title="Light / dark">🌙</button>
+      <button class="ghost iconbtn" id="themeBtn" onclick="toggleTheme()" title="Switch light / dark">Light mode</button>
       <button class="ghost" onclick="logout()" title="Log out">Log out</button>
     </div>
   </div>
@@ -2294,7 +2297,7 @@
 
 <div id="statusmenu" class="menu"></div>
 <div id="filtermenu" class="menu"></div>
-<div id="imgmenu" class="menu" style="left: 545px; top: 617px;"><div class="opt" onclick="triggerImgUpload(&#39;6vbxowz&#39;,&#39;pwnfmo5&#39;)">📷 Upload image</div></div>
+<div id="imgmenu" class="menu" style="left: 545px; top: 617px;"><div class="opt" onclick="triggerImgUpload(&#39;6vbxowz&#39;,&#39;pwnfmo5&#39;)">Upload image</div></div>
 <input type="file" id="imgInput" accept="image/*" style="display:none">
 <datalist id="catlist"><option value="Accessories"></option><option value="Apple TV"></option><option value="Cameras"></option><option value="Console Games"></option><option value="DS Consoles"></option><option value="DS Games"></option><option value="Electronics"></option><option value="Lenses"></option><option value="Mac Mini"></option><option value="Sim Racing"></option><option value="Wearables"></option></datalist>
 <datalist id="brokerlist"><option value="Ebay"></option><option value="Facebook"></option><option value="Marketplace"></option></datalist>
@@ -3163,7 +3166,7 @@ function renderFbSettings(){
       <label><input type="checkbox" ${c.showPrices!==false?'checked':''} onchange="fbSet('showPrices',this.checked)"> Show prices</label></div>
     <div class="grid2">
       <div class="field"><label>Start from deal #</label><input type="number" min="0" value="${c.fromDeal??''}" onchange="fbSet('fromDeal',this.value)"></div>
-      <div class="field"><label>Min games per listing</label><input type="number" min="1" value="${c.minGames}" onchange="fbSet('minGames',this.value)"></div>
+      <div class="field"><label>Min games in the deal</label><input type="number" min="1" value="${c.minGames}" onchange="fbSet('minGames',this.value)"></div>
       <div class="field"><label>Recently sold to show</label><input type="number" min="0" max="50" value="${c.soldCount}" onchange="fbSet('soldCount',this.value)"></div>
       <div class="field"><label>Leave out names containing</label><input value="${esc(c.exclude||'')}" placeholder="console, controller, oled" onchange="fbSet('exclude',this.value)"></div>
     </div>
@@ -3173,7 +3176,7 @@ function renderFbSettings(){
 }
 const FB_STATUS={
   ready:{t:'Ready to post',c:'due'},live:{t:'On Facebook',c:'ok'},waiting:{t:'Waiting',c:'off'},paused:{t:'Auto-create off',c:'off'},
-  older:{t:'Older deal',c:'off'},skipped:{t:'Skipped',c:'off'},soldout:{t:'Nothing left to post',c:'off'}};
+  older:{t:'Older deal',c:'off'},skipped:{t:'Skipped',c:'off'}};
 function fbRow(g){
   const st=FB_STATUS[g.status]||{t:g.status,c:'off'};
   let pill=`<span class="fbstate ${st.c}">${st.t}</span>`;
@@ -3184,10 +3187,10 @@ function fbRow(g){
     g.status==='live'?`posted ${fbWhen(g.createdAt)}${g.pushedAt?' · list updated '+fbWhen(g.pushedAt):''}`:''].filter(Boolean).join(' · ');
   const k=esc(g.key).replace(/'/g,"\\'");
   const acts=[`<button class="smallbtn" onclick="fbTogglePreview('${k}')">${fbOpen.has(g.key)?'Hide':'Preview'}</button>`];
-  if(g.status==='live')acts.push(`<a class="smallbtn" style="text-decoration:none;border:1px solid var(--line);border-radius:999px;color:var(--txt)" href="https://www.facebook.com/marketplace/item/${esc(g.listingId)}/" target="_blank" rel="noopener">Open ↗</a>`,`<button class="smallbtn" onclick="fbForget('${k}')">Forget</button>`);
+  if(g.status==='live')acts.push(`<a class="smallbtn" style="text-decoration:none;border:1px solid var(--line);border-radius:999px;color:var(--txt)" href="https://www.facebook.com/marketplace/item/${esc(g.listingId)}/" target="_blank" rel="noopener">Open</a>`,`<button class="smallbtn" onclick="fbForget('${k}')">Forget</button>`);
   else if(g.status==='older')acts.push(`<button class="smallbtn" onclick="fbInclude('${k}')">+ Post this</button>`);
   else if(g.status==='skipped')acts.push(`<button class="smallbtn" onclick="fbSkip('${k}',false)">Unskip</button>`);
-  else if(g.status!=='soldout')acts.push(`<button class="smallbtn" onclick="fbSkip('${k}',true)">Skip</button>`);
+  else acts.push(`<button class="smallbtn" onclick="fbSkip('${k}',true)">Skip</button>`);
   const prev=fbOpen.has(g.key)?`<div class="ctrlrow" style="margin-top:8px"><b style="font-size:13px">${esc(g.title)}</b><span style="display:flex;gap:6px"><button class="smallbtn" onclick="fbCopy('${k}','title')">Copy title</button><button class="smallbtn" onclick="fbCopy('${k}','desc')">Copy description</button></span></div><pre class="fbpre">${esc(g.description)}</pre>`:'';
   return `<div class="fbrow"><div class="ctrlrow"><div><span class="ref">#${esc(g.deal)}</span> <b>${esc(g.platform)} games</b> ${pill}<div class="hint" style="margin-top:3px">${sub}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap">${acts.join('')}</div></div>${prev}</div>`;
 }
@@ -3204,7 +3207,7 @@ function renderFbGroups(){
     sec('Waiting','These deals still have games that are unlisted or incoming.',by('waiting'))+
     sec('Complete, but auto-create is off','Tick "Auto-create" above to post these.',by('paused'))+
     (older.length?`<div class="card full"><div class="ctrlrow"><div><h3>Older complete deals <span class="hint">(${older.length})</span></h3><div class="sub">From before your start deal — add any you want posted.</div></div><button class="smallbtn" onclick="fbShowOlder=!fbShowOlder;renderFbGroups()">${fbShowOlder?'Hide':'Show'}</button></div>${fbShowOlder?older.map(fbRow).join(''):''}</div>`:'')+
-    sec('Skipped / nothing to post','',[...by('skipped'),...by('soldout')])+
+    sec('Skipped','Deals you chose to skip. Unskip one to post it.',by('skipped'))+
     (gs.length?'':'<div class="card full empty">No game deals match these settings yet.</div>');
 }
 /* ---------------- page switching ---------------- */
@@ -3253,7 +3256,7 @@ async function ebaySync(){
     // reload fresh data from server
     const sr=await api('GET','/api/state');const sj=await sr.json();
     if(sj&&sj.data&&Array.isArray(sj.data.transactions)){state=sj.data;migrate();try{localStorage.setItem(KEY,JSON.stringify(state));}catch(_){}}
-    msg.innerHTML=`<span class="pos">Synced ${j.matched} new sold</span>${j.updated?` · refreshed ${j.updated}`:''}${j.reverted?` · corrected ${j.reverted} back to active`:''} from ${j.orders} eBay orders${j.unmatched?` · ${j.unmatched} line(s) no SKU match`:''}${j.skippedUnpaid?` · skipped ${j.skippedUnpaid} unpaid/cancelled`:''}${j.skuOverlap?` · <span style="color:#eab308">⚠ ${j.skuOverlap} ref(s) skipped — already sold under a different listing, remove them from that listing's SKU field</span>`:''}.`;
+    msg.innerHTML=`<span class="pos">Synced ${j.matched} new sold</span>${j.updated?` · refreshed ${j.updated}`:''}${j.reverted?` · corrected ${j.reverted} back to active`:''} from ${j.orders} eBay orders${j.unmatched?` · ${j.unmatched} line(s) no SKU match`:''}${j.skippedUnpaid?` · skipped ${j.skippedUnpaid} unpaid/cancelled`:''}${j.skuOverlap?` · <span style="color:#eab308">${j.skuOverlap} ref(s) skipped — already sold under a different listing, remove them from that listing's SKU field</span>`:''}.`;
     renderHome();
   }catch(e){msg.innerHTML='<span class="neg">Sync failed.</span>';}
 }
@@ -3277,13 +3280,13 @@ function renderTodo(){
   if(sc)sc.textContent=fix.length?`${fix.length} sold listing${fix.length===1?'':'s'} to complete`:'Nothing missing';
   if(cc)cc.textContent=[unl.length?`${unl.length} unlisted`:'',inc.length?`${inc.length} incoming`:''].filter(Boolean).join(' · ')||'All clear';
   const ls=document.getElementById('homeTodoSold');
-  if(ls)ls.innerHTML=fix.length?fix.map(({t,it,msg})=>row(it,t,{bg:'#f59e0b22',fg:'#f6c065',t:'!'},msg,`openSale('${t.id}','${it.id}')`)).join(''):'<div class="hint" style="padding:16px">All sales have their details 🎉</div>';
+  if(ls)ls.innerHTML=fix.length?fix.map(({t,it,msg})=>row(it,t,{bg:'#f59e0b22',fg:'#f6c065',t:'!'},msg,`openSale('${t.id}','${it.id}')`)).join(''):'<div class="hint" style="padding:16px">All sales have their details</div>';
   const rs=document.getElementById('homeTodo');
   if(rs){
     let h='';
     h+=unl.map(({t,it})=>row(it,t,{bg:'#f59e0b22',fg:'#f59e0b',t:'U'},'Unlisted — in hand, not listed yet','filterToUnlisted()')).join('');
     h+=inc.map(({t,it})=>row(it,t,{bg:'#eab30822',fg:'#eab308',t:'I'},'Incoming — not received yet','filterToIncoming()')).join('');
-    rs.innerHTML=h||'<div class="hint" style="padding:16px">Nothing to list or receive 🎉</div>';
+    rs.innerHTML=h||'<div class="hint" style="padding:16px">Nothing to list or receive</div>';
   }
 }
 function filterToIncoming(){filterStatuses=new Set(['incoming']);filterCats=new Set();filterPeriod='all';switchPage('inv');}
@@ -3434,7 +3437,7 @@ document.getElementById('search').addEventListener('input',e=>{search=e.target.v
 function openImgMenu(e,txnId,itemId){
   e.stopPropagation();const t=state.transactions.find(x=>x.id===txnId);const it=t.items.find(x=>x.id===itemId);
   const m=document.getElementById('imgmenu');
-  m.innerHTML=`<div class="opt" onclick="triggerImgUpload('${txnId}','${itemId}')">📷 ${it.img?'Replace image':'Upload image'}</div>`+(it.img?`<div class="opt" onclick="removeImg('${txnId}','${itemId}')">🗑 Remove image</div>`:'');
+  m.innerHTML=`<div class="opt" onclick="triggerImgUpload('${txnId}','${itemId}')">${it.img?'Replace image':'Upload image'}</div>`+(it.img?`<div class="opt" onclick="removeImg('${txnId}','${itemId}')">Remove image</div>`:'');
   m.style.left=Math.min(e.clientX,window.innerWidth-210)+'px';m.style.top=(e.clientY+8)+'px';m.classList.add('show');
 }
 function triggerImgUpload(txnId,itemId){pendingImg={txnId,itemId};document.getElementById('imgmenu').classList.remove('show');document.getElementById('imgInput').click();}
@@ -3556,6 +3559,10 @@ function nextLabel(){
   while(used.has(l)){n++;l=labelFromIndex(n);}
   return l;
 }
+// Quick-pick prices next to "Expected value" in the deal editor
+const BLANKET_PRICES=[5,10,15,20];
+function setBlanket(btn){const div=btn.closest('.itemedit');div.querySelector('.i_exp').value=btn.dataset.p;markBlanket(div);}
+function markBlanket(div){const v=div.querySelector('.i_exp').value;div.querySelectorAll('.blanket button').forEach(b=>b.classList.toggle('on',v!==''&&Number(v)===Number(b.dataset.p)));}
 function addItemRow(it,afterEl){
   const c=document.getElementById('itemsContainer');const div=document.createElement('div');div.className='itemedit';
   div.dataset.tags=JSON.stringify((it&&it.tags)?[...it.tags]:[]);
@@ -3566,7 +3573,8 @@ function addItemRow(it,afterEl){
       <div class="field"><label>Label</label><input class="i_label" value="${it&&it.label?esc(it.label):nextLabel()}"></div>
       <div class="field"><label>Item name</label><input class="i_name" value="${it?esc(it.name):''}" placeholder="What is it?"></div>
       <div class="field"><label>Cost ($)</label><input class="i_cost" type="number" step="0.01" value="${it&&it.cost!=null?it.cost:''}" placeholder="0.00" oninput="updateTally()"></div>
-      <div class="field"><label>Expected value ($)</label><input class="i_exp" type="number" step="0.01" value="${it&&it.expected!=null?it.expected:''}" placeholder="resale"></div>
+      <div class="field"><label>Expected value ($)</label><input class="i_exp" type="number" step="0.01" value="${it&&it.expected!=null?it.expected:''}" placeholder="resale" oninput="markBlanket(this.closest('.itemedit'))"></div>
+      <div class="field"><label>Blanket price</label><div class="blanket">${BLANKET_PRICES.map(p=>`<button type="button" data-p="${p}" onclick="setBlanket(this)">$${p}</button>`).join('')}</div></div>
     </div>
     <div class="row2">
       <div class="field"><label>Status</label><select class="i_status">${STATUSES.map(s=>`<option value="${s.id}" ${it&&it.status===s.id?'selected':(!it&&s.id==='incoming'?'selected':'')}>${s.label}</option>`).join('')}</select></div>
@@ -3576,7 +3584,7 @@ function addItemRow(it,afterEl){
       <button class="smallbtn" style="color:var(--danger)" onclick="this.closest('.itemedit').remove();updateTally()">Remove</button>
     </div>`;
   if(afterEl&&afterEl.parentNode===c)afterEl.after(div);else c.appendChild(div);
-  renderTagEditor(div);
+  renderTagEditor(div);markBlanket(div);
   div.querySelector('.i_label').addEventListener('input',e=>{div.querySelector('.i_bundle').checked=/[A-Z]/.test(e.target.value);});
   return div;
 }
@@ -3699,7 +3707,7 @@ async function doLogin(){
   }catch(e){if(msg)msg.textContent='Could not reach the server.';_loggingIn=false;}
 }
 function logout(){AUTH='';localStorage.removeItem('it_token');showLogin('Logged out.');}
-function applyTheme(t){document.body.setAttribute('data-theme',t);const b=document.getElementById('themeBtn');if(b)b.textContent=t==='light'?'☀️':'🌙';try{localStorage.setItem('it_theme',t);}catch(e){}}
+function applyTheme(t){document.body.setAttribute('data-theme',t);const b=document.getElementById('themeBtn');if(b)b.textContent=t==='light'?'Dark mode':'Light mode';try{localStorage.setItem('it_theme',t);}catch(e){}}
 function toggleTheme(){applyTheme((localStorage.getItem('it_theme')||'dark')==='dark'?'light':'dark');}
 async function bootHosted(){
   if(!AUTH){showLogin();return;}
