@@ -2464,7 +2464,10 @@ async function api(method,path,body){
 }
 function load(){try{const r=localStorage.getItem(KEY);if(r){state=JSON.parse(r);return true;}}catch(e){}return false;}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}if(AUTH){clearTimeout(saveTimer);saveTimer=setTimeout(serverSave,700);}}
-async function serverSave(){try{await api('PUT','/api/state',{data:state});setSync('Saved to cloud');}catch(e){setSync('Offline — saved on this device');}}
+// booted: true only once this page has really loaded the cloud data, so the empty startup placeholder can never be saved over it.
+// forceSave: set by Import, the one deliberate way to replace the cloud data with a smaller set.
+let booted=false,forceSave=false;
+async function serverSave(){if(!booted){setSync('Not synced — reload the page');return;}try{const r=await api('PUT','/api/state'+(forceSave?'?force=1':''),{data:state});if(r.status===409){setSync('Not saved — reload the page');alert('Williams did not save: this page has far fewer deals than the cloud copy, so saving could wipe your data. Reload the page to get the latest data. (To replace everything on purpose, use Import.)');return;}if(!r.ok)throw new Error('save '+r.status);forceSave=false;setSync('Saved to cloud');}catch(e){setSync('Offline — saved on this device');}}
 function setSync(t){const el=document.getElementById('syncBadge');if(el){el.textContent=t;el.style.opacity='1';clearTimeout(el._t);el._t=setTimeout(()=>el.style.opacity='.55',1600);}}
 function uid(){return Math.random().toString(36).slice(2,9);}
 function num(v){return Number(v)||0;}
@@ -3136,6 +3139,7 @@ function fbToggleType(t){const c=fbCfg();const i=c.types.findIndex(x=>x.toLowerC
 function fbListToggle(list,key,on){const c=fbCfg();c[list]=c[list].filter(k=>k!==key);if(on)c[list].push(key);save();fbQueueLoad();}
 function fbSkip(key,on){fbListToggle('skip',key,on);}
 function fbInclude(key){fbListToggle('include',key,true);fbListToggle('skip',key,false);}
+async function fbLink(key){const g=((fbData&&fbData.groups)||[]).find(x=>x.key===key);if(!g)return;const v=prompt('Paste the Facebook listing link (or its number) for #'+g.deal+' '+g.platform+' games.\n\nWilliams will then keep its game list up to date.','');if(v==null)return;const m=String(v).match(/marketplace\/(?:item|edit\/\?listing_id=)\/?(\d{6,})/)||String(v).trim().match(/^(\d{6,})$/);if(!m){alert('That doesn\'t look like a Facebook Marketplace listing link. It should look like facebook.com/marketplace/item/1234567890/');return}try{await api('POST','/api/fb/deals/created',{key,listingId:m[1],hash:''})}catch(e){alert('Could not save the link: '+(e.message||e));return}fbLoad()}
 async function fbForget(key){if(!confirm('Forget the Facebook listing for this group? Use this only if you deleted it on Facebook — it will be created again on the next run.'))return;
   try{await api('POST','/api/fb/deals/forget',{key});}catch(e){}fbLoad();}
 function fbTogglePreview(key){fbOpen.has(key)?fbOpen.delete(key):fbOpen.add(key);renderFbGroups();}
@@ -3191,6 +3195,7 @@ function fbRow(g){
   else if(g.status==='older')acts.push(`<button class="smallbtn" onclick="fbInclude('${k}')">+ Post this</button>`);
   else if(g.status==='skipped')acts.push(`<button class="smallbtn" onclick="fbSkip('${k}',false)">Unskip</button>`);
   else acts.push(`<button class="smallbtn" onclick="fbSkip('${k}',true)">Skip</button>`);
+  if(g.status!=='live')acts.push(`<button class="smallbtn" onclick="fbLink('${k}')" title="Already posted this lot on Facebook yourself? Link it so its list stays up to date.">Link listing</button>`);
   const prev=fbOpen.has(g.key)?`<div class="ctrlrow" style="margin-top:8px"><b style="font-size:13px">${esc(g.title)}</b><span style="display:flex;gap:6px"><button class="smallbtn" onclick="fbCopy('${k}','title')">Copy title</button><button class="smallbtn" onclick="fbCopy('${k}','desc')">Copy description</button></span></div><pre class="fbpre">${esc(g.description)}</pre>`:'';
   return `<div class="fbrow"><div class="ctrlrow"><div><span class="ref">#${esc(g.deal)}</span> <b>${esc(g.platform)} games</b> ${pill}<div class="hint" style="margin-top:3px">${sub}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap">${acts.join('')}</div></div>${prev}</div>`;
 }
@@ -3672,7 +3677,7 @@ function deleteTxn(){if(!editingId)return;if(!confirm('Delete this entire transa
 
 /* ---------------- import / export ---------------- */
 function exportJSON(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='inventory-'+new Date().toISOString().slice(0,10)+'.json';a.click();}
-function importJSON(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.transactions)throw 0;state=d;if(!state.expenses)state.expenses=[];migrate();save();renderAll();}catch(_){alert('Invalid backup file.');}};r.readAsText(f);e.target.value='';}
+function importJSON(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.transactions)throw 0;state=d;if(!state.expenses)state.expenses=[];migrate();forceSave=true;save();renderAll();}catch(_){alert('Invalid backup file.');}};r.readAsText(f);e.target.value='';}
 function exportCSV(){
   const head=['Ref','Txn#','PurchaseDate','DealPrice','Label','Bundle','Item','Type','Tags','Status','Cost','Expected','EstOrActualPL','MarginPct','Broker','SaleDate','HeldDays','DaysSinceSold','SalePrice','SaleAmount','Fees','Shipping','Other','NetProfit','Note'];
   const lines=[head.join(',')];
@@ -3720,6 +3725,7 @@ function logout(){AUTH='';localStorage.removeItem('it_token');showLogin('Logged 
 function applyTheme(t){document.body.setAttribute('data-theme',t);const b=document.getElementById('themeBtn');if(b)b.textContent=t==='light'?'Dark mode':'Light mode';try{localStorage.setItem('it_theme',t);}catch(e){}}
 function toggleTheme(){applyTheme((localStorage.getItem('it_theme')||'dark')==='dark'?'light':'dark');}
 async function bootHosted(){
+  booted=false;
   if(!AUTH){showLogin();return;}
   let fromServer=false, serverOk=false;
   try{
@@ -3734,6 +3740,7 @@ async function bootHosted(){
   try{localStorage.setItem(KEY,JSON.stringify(state));}catch(_){}
   // Only seed the cloud when the server actually responded AND was genuinely empty (true first run).
   // If the fetch failed (serverOk=false), NEVER write back — that would overwrite good cloud data with the local fallback.
+  booted=serverOk;
   if(serverOk&&!fromServer&&AUTH)serverSave();
   switchPage('home');
 }

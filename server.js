@@ -68,9 +68,19 @@ app.get('/api/state', auth, async (req, res) => {
 
 app.put('/api/state', auth, async (req, res) => {
   const data = req.body && req.body.data;
-  if (!data || typeof data !== 'object') return res.status(400).json({ error: 'no data' });
+  if (!data || typeof data !== 'object' || !Array.isArray(data.transactions)) return res.status(400).json({ error: 'no data' });
   try {
     if (pool) {
+      // Wipe guard: refuse a save that would drop most of the deals (e.g. a page saving its empty startup state over real data).
+      // Import sends ?force=1 to replace the data on purpose.
+      if (req.query.force !== '1') {
+        const cur = await pool.query("SELECT jsonb_array_length(COALESCE(data->'transactions','[]'::jsonb)) AS n FROM app_state WHERE id = 1");
+        const curN = cur.rows[0] ? Number(cur.rows[0].n) || 0 : 0;
+        if (curN >= 5 && data.transactions.length < curN * 0.5) {
+          console.warn('refused shrinking save:', curN, '->', data.transactions.length);
+          return res.status(409).json({ error: 'refusing to replace ' + curN + ' deals with ' + data.transactions.length + ' (reload the page, or Import to replace on purpose)' });
+        }
+      }
       await snapshotBackup();
       await pool.query(
         'INSERT INTO app_state (id, data, updated_at) VALUES (1, $1, now()) ON CONFLICT (id) DO UPDATE SET data = $1, updated_at = now()',
