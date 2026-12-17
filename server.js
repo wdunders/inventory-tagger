@@ -486,8 +486,13 @@ async function fbForgetRec(key) {
   if (!pool) { delete memFbDeal[key]; return; }
   await fbTable(); await pool.query('DELETE FROM fb_deal_listing WHERE key=$1', [key]);
 }
-// Facebook prices are shown to the nearest whole dollar ($28.55 -> $29), never below $1.
-function fbMoney(n) { return '$' + Math.max(1, Math.round(Number(n))); }
+// Facebook prices: round to the whole dollar, then to a multiple of $5. Prices ending in 1 or 6 go DOWN
+// ($21 -> $20, $36 -> $35); everything else goes UP ($22 -> $25, $39 -> $40, $28.55 -> $29 -> $30). Never below $5.
+function fbMoney(n) {
+  const d = Math.round(Number(n));
+  const r = (d % 5 === 1) ? d - 1 : Math.ceil(d / 5) * 5;
+  return '$' + Math.max(5, r);
+}
 function fbTodayAU() { return new Date().toLocaleDateString('en-AU', { day: '2-digit', month: '2-digit', timeZone: 'Australia/Brisbane' }); }
 function fbSplit(s) { return String(s || '').split(',').map(x => x.trim()).filter(Boolean); }
 function fbPlatform(type) {
