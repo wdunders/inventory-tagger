@@ -2710,7 +2710,7 @@ function renderBulkBar(){
 function toggleSelect(id){selectedItems.has(id)?selectedItems.delete(id):selectedItems.add(id);renderBulkBar();const a=document.getElementById('selAll');if(a)a.checked=false;}
 function toggleSelectAll(on){selectedItems=new Set();if(on)visibleRows().forEach(r=>selectedItems.add(r.it.id));renderTable();}
 function clearSelection(){selectedItems=new Set();renderTable();}
-function bulkSetStatus(st){state.transactions.forEach(t=>t.items.forEach(it=>{if(selectedItems.has(it.id))it.status=st;}));selectedItems=new Set();save();renderInv();}
+function bulkSetStatus(st){state.transactions.forEach(t=>t.items.forEach(it=>{if(selectedItems.has(it.id)){it.status=st;stampListed(it);}}));selectedItems=new Set();save();renderInv();}
 function itemRowHtml(r){
   const s=STATUS[r.it.status]||STATUSES[2];
   const tags=(r.it.tags||[]).map(tg=>`<span class="tag sm" style="background:${hashColor(tg)}">${esc(tg)}</span>`).join('');
@@ -2718,7 +2718,7 @@ function itemRowHtml(r){
   return `<tr class="itemrow">
       <td class="c-cb"><input type="checkbox" class="bulkcb" ${selectedItems.has(r.it.id)?'checked':''} onclick="toggleSelect('${r.it.id}')"></td>
       <td class="c-ref"><div class="refcell"><span class="ref">${esc(itemRef(r.t,r.it))}</span><span class="statusbadge sm" style="background:${s.raw}22;color:${s.raw};border-color:${s.raw}55" onclick="openStatusMenu(event,'${r.t.id}','${r.it.id}')"><span class="dot" style="background:${s.raw}"></span>${s.label}</span></div></td>
-      <td><div class="itemcell">${labelChip(r.t,r.it)}<div class="itemtxt"><div><span class="itemname">${esc(r.it.name)}</span>${r.it.isBundle?'<span class="bundletag">BUNDLE</span>':''}</div>${tags?`<div class="tags">${tags}</div>`:''}${r.t.note?`<div class="notetext">${esc(r.t.note)}</div>`:''}${soldMeta(r.t,r.it)}</div></div></td>
+      <td><div class="itemcell">${labelChip(r.t,r.it)}<div class="itemtxt"><div><span class="itemname">${esc(r.it.name)}</span>${r.it.isBundle?'<span class="bundletag">BUNDLE</span>':''}</div>${tags?`<div class="tags">${tags}</div>`:''}${r.t.note?`<div class="notetext">${esc(r.t.note)}</div>`:''}${soldMeta(r.t,r.it)}${draftHoldTxt(r.it)}</div></div></td>
       <td class="txn nowrap">${fmtDate(r.t.date)}<div class="plest">${daysSince(r.t.date)}d ago</div></td>
       <td class="price nowrap" title="part of ${money(r.t.price)} deal">${money(itemCost(r.t,r.it))}</td>
       <td class="nowrap">${plCellHtml(r.t,r.it)}</td>
@@ -3450,7 +3450,17 @@ function openStatusMenu(e,txnId,itemId){
   m.innerHTML=STATUSES.map(s=>`<div class="opt" onclick="setStatus('${txnId}','${itemId}','${s.id}')"><span class="dot" style="background:${s.raw}"></span>${s.label}</div>`).join('');
   m.style.left=Math.min(e.clientX,window.innerWidth-260)+'px';m.style.top=(e.clientY+8)+'px';m.classList.add('show');
 }
-function setStatus(txnId,itemId,st){const t=state.transactions.find(x=>x.id===txnId);if(!t)return;const it=t.items.find(x=>x.id===itemId);if(!it)return;it.status=st;save();renderInv();document.getElementById('statusmenu').classList.remove('show');}
+/* date an item first went 'listed' (Facebook) — drives the 10-day eBay-draft hold for blanket-price items */
+function stampListed(it){if(it.status==='listed'){if(!it.listedAt)it.listedAt=new Date().toLocaleDateString('en-CA');}else if(it.status==='incoming'||it.status==='unlisted'){delete it.listedAt;}}
+function isBlanket(it){return it.expected!=null&&it.expected!==''&&BLANKET_PRICES.includes(Number(it.expected));}
+function draftHoldTxt(it){
+  if(!isBlanket(it)||(it.status!=='unlisted'&&it.status!=='listed'))return '';
+  if(!it.listedAt)return '<div class="plest">⏳ Blanket price — eBay draft 10 days after it\'s on Facebook</div>';
+  const d=new Date(it.listedAt+'T00:00:00');d.setDate(d.getDate()+BLANKET_HOLD_DAYS);
+  const iso=d.toLocaleDateString('en-CA');
+  return iso<=new Date().toLocaleDateString('en-CA')?'<div class="plest">✅ Blanket price — OK for eBay draft</div>':`<div class="plest">⏳ Blanket price — eBay draft from ${fmtDate(iso)}</div>`;
+}
+function setStatus(txnId,itemId,st){const t=state.transactions.find(x=>x.id===txnId);if(!t)return;const it=t.items.find(x=>x.id===itemId);if(!it)return;it.status=st;stampListed(it);save();renderInv();document.getElementById('statusmenu').classList.remove('show');}
 document.addEventListener('click',()=>{document.getElementById('statusmenu').classList.remove('show');document.getElementById('imgmenu').classList.remove('show');closeFilterMenu();});
 
 /* ---------------- sale modal ---------------- */
@@ -3494,7 +3504,7 @@ function updateSaleCalc(){
     <div class="calcline total"><span>Net profit${roi!=null?` · ROI ${roi.toFixed(0)}%`:''}</span><span class="${profit>=0?'pos':'neg'}">${money(profit)}</span></div>`;
 }
 function saveSale(){if(!saleRef)return;const s=readSale();const cost=num(document.getElementById('x_cost').value);saleRef.it.cost=cost;saleRef.it.sale=s;saleRef.it.status='sold';save();renderAll();closeSale();}
-function markUnsold(){if(!saleRef)return;saleRef.it.sale=null;saleRef.it.status='listed';save();renderAll();closeSale();}
+function markUnsold(){if(!saleRef)return;saleRef.it.sale=null;saleRef.it.status='listed';stampListed(saleRef.it);save();renderAll();closeSale();}
 
 /* ---------------- transaction modal ---------------- */
 const PICK_SEEDS={m_source:['Ebay','Facebook Marketplace','Gumtree','Cash Converters','In person'],m_payment:['Cash','Bank Transfer','PayPal','Card'],m_handoff:['Pickup','Delivered','Posted','Met in person']};
@@ -3560,13 +3570,13 @@ function nextLabel(){
   return l;
 }
 // Quick-pick prices next to "Expected value" in the deal editor
-const BLANKET_PRICES=[5,10,15,20];
+const BLANKET_PRICES=[5,10,15,20];const BLANKET_HOLD_DAYS=10;
 function setBlanket(btn){const div=btn.closest('.itemedit');div.querySelector('.i_exp').value=btn.dataset.p;markBlanket(div);}
 function markBlanket(div){const v=div.querySelector('.i_exp').value;div.querySelectorAll('.blanket button').forEach(b=>b.classList.toggle('on',v!==''&&Number(v)===Number(b.dataset.p)));}
 function addItemRow(it,afterEl){
   const c=document.getElementById('itemsContainer');const div=document.createElement('div');div.className='itemedit';
   div.dataset.tags=JSON.stringify((it&&it.tags)?[...it.tags]:[]);
-  div.dataset.sale=JSON.stringify(it&&it.sale?it.sale:null);
+  div.dataset.sale=JSON.stringify(it&&it.sale?it.sale:null);div.dataset.listedat=(it&&it.listedAt)||'';
   div.dataset.img=it&&it.img?'1':'';div.dataset.imgdata=it&&it.img?it.img:'';
   div.innerHTML=`
     <div class="row">
@@ -3652,7 +3662,7 @@ function saveTxn(){
   const items=[...document.querySelectorAll('#itemsContainer .itemedit')].map(div=>{
     const label=div.querySelector('.i_label').value.trim()||'a';const expv=div.querySelector('.i_exp').value;
     return {id:uid(),label,name:div.querySelector('.i_name').value.trim()||'(unnamed)',isBundle:div.querySelector('.i_bundle').checked||/[A-Z]/.test(label),status:div.querySelector('.i_status').value,tags:JSON.parse(div.dataset.tags||'[]'),cost:num(div.querySelector('.i_cost').value),expected:expv===''?null:num(expv),sale:JSON.parse(div.dataset.sale||'null'),img:div.dataset.imgdata||null};
-  });
+  }).map((x,i)=>{const dv=document.querySelectorAll('#itemsContainer .itemedit')[i];x.listedAt=dv.dataset.listedat||'';stampListed(x);if(!x.listedAt)delete x.listedAt;return x;});
   if(!items.length){alert('Add at least one item.');return;}
   if(editingId){Object.assign(state.transactions.find(x=>x.id===editingId),{date,txnNumber,price,source,paymentMethod,handoff,note,items});}
   else{state.transactions.push({id:uid(),date,txnNumber,price,source,paymentMethod,handoff,note,items});}

@@ -631,6 +631,46 @@ app.post('/api/fb/deals/forget', async (req, res) => {
   catch (e) { res.status(500).json({ error: e.message }); }
 });
 
+
+/* ===================== eBay draft queue (blanket-price hold) ===================== */
+// "Blanket price" items (expected value $5/$10/$15/$20) are low value, so they are NOT drafted on eBay until
+// BLANKET_HOLD_DAYS after they went up on Facebook. Everything else: drafted once it is `unlisted`.
+const BLANKET_PRICES = [5, 10, 15, 20];
+const BLANKET_HOLD_DAYS = 10;
+function isBlanketItem(it) { return it.expected != null && it.expected !== '' && BLANKET_PRICES.includes(Number(it.expected)); }
+function auDate(d) { return new Date(d).toLocaleDateString('en-CA', { timeZone: 'Australia/Brisbane' }); }
+function addDaysISO(iso, n) { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+function buildDraftQueue(state, prices, recs, today) {
+  const eligible = [], held = [];
+  (state.transactions || []).forEach(t => (t.items || []).forEach(it => {
+    if (it.status === 'void' || it.status === 'sold' || it.status === 'incoming') return;
+    const ref = String(t.txnNumber) + String(it.label || '').toLowerCase();
+    const type = (it.tags && it.tags[0]) || '';
+    const row = { ref, name: it.name, type, status: it.status, expected: it.expected == null ? null : Number(it.expected), blanket: false };
+    if (!isBlanketItem(it)) { if (it.status === 'unlisted') eligible.push(row); return; }
+    row.blanket = true;
+    if (prices && prices[ref]) return;                          // already live on eBay
+    const rec = recs && recs[String(t.txnNumber) + '|' + type];
+    const fbDate = (rec && rec.createdAt) ? auDate(rec.createdAt) : (it.listedAt || null);
+    row.fbListed = fbDate;
+    if (!fbDate) { held.push(Object.assign(row, { eligibleOn: null, reason: 'not on Facebook yet' })); return; }
+    const on = addDaysISO(fbDate, BLANKET_HOLD_DAYS);
+    if (today >= on) eligible.push(row);
+    else held.push(Object.assign(row, { eligibleOn: on, reason: 'blanket price - waiting ' + BLANKET_HOLD_DAYS + ' days after Facebook' }));
+  }));
+  return { today, holdDays: BLANKET_HOLD_DAYS, eligible, held };
+}
+app.get('/api/ebay/draft-queue', async (req, res) => {
+  if (!fbAuthed(req)) return res.status(401).json({ error: 'unauthorized' });
+  try {
+    const state = await loadStateInternal();
+    if (!state || !Array.isArray(state.transactions)) return res.status(400).json({ error: 'no inventory data' });
+    let prices = null, pricesOk = false;
+    try { const pr = await ebayActivePrices(req.query.refresh === '1'); prices = pr.prices || null; pricesOk = !!pr.prices && !pr.error; } catch (e) {}
+    res.json(Object.assign(buildDraftQueue(state, prices, await fbLoadRecs(), auDate(Date.now())), { ebayChecked: pricesOk }));
+  } catch (e) { console.error('draft queue:', e); res.status(500).json({ error: e.message }); }
+});
+
 app.get('/api/health', (req, res) => res.json({ ok: true, db: !!pool }));
 
 const PORT = process.env.PORT || 3000;
