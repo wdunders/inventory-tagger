@@ -486,7 +486,8 @@ async function fbForgetRec(key) {
   if (!pool) { delete memFbDeal[key]; return; }
   await fbTable(); await pool.query('DELETE FROM fb_deal_listing WHERE key=$1', [key]);
 }
-function fbMoney(n) { n = Math.round(Number(n) * 100) / 100; return '$' + (Number.isInteger(n) ? String(n) : n.toFixed(2)); }
+// Facebook prices are shown to the nearest whole dollar ($28.55 -> $29), never below $1.
+function fbMoney(n) { return '$' + Math.max(1, Math.round(Number(n))); }
 function fbTodayAU() { return new Date().toLocaleDateString('en-AU', { day: '2-digit', month: '2-digit', timeZone: 'Australia/Brisbane' }); }
 function fbSplit(s) { return String(s || '').split(',').map(x => x.trim()).filter(Boolean); }
 function fbPlatform(type) {
@@ -494,17 +495,9 @@ function fbPlatform(type) {
   const k = String(type || '').toLowerCase();
   return m[k] || String(type || '').replace(/\s+games?$/i, '');
 }
-function fbTitle(type, names) {
-  const head = fbPlatform(type) + ' Games – ';
-  let out = head, n = 0;
-  for (const nm of names) {
-    const part = (n ? ', ' : '') + nm;
-    if ((out + part).length > 88) break;
-    out += part; n++;
-  }
-  if (!n) out = head + names[0].slice(0, 80);
-  if (n < names.length) out += ' + more';
-  return out;
+// The listing title is just the game type, e.g. "Wii Games", "DS / 3DS Games", "N64 Games".
+function fbTitle(type) {
+  return fbPlatform(type) + ' Games';
 }
 function fbSettings(state) {
   const s = Object.assign({ enabled: false, fromDeal: null, types: [], exclude: 'console, controller, oled, 500gb', minGames: 2, soldCount: 15, showPrices: true, intro: FB_DEFAULT_INTRO, include: [], skip: [] }, (state && state.fbDeals) || {});
@@ -571,7 +564,7 @@ function buildFbDeals(state, prices, recs) {
       groups.push({
         key, deal: String(t.txnNumber), dealDate: t.date || '', type: ty, platform, scope, status,
         pendingCount: pending.length,
-        title: fbTitle(ty, avail.length ? avail.map(a => a.name) : sold.map(x => x.name)),
+        title: fbTitle(ty),
         intro: String(cfg.intro || FB_DEFAULT_INTRO).replace(/\{platform\}/g, platform),
         block: b.block, hash: b.hash,
         description: String(cfg.intro || FB_DEFAULT_INTRO).replace(/\{platform\}/g, platform) + '\n\n' + b.block,
