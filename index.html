@@ -590,6 +590,10 @@
   body[data-theme="light"] .fbdrop{background:#fff;border-color:var(--line)}
   body[data-theme="light"] .fbdropsum{color:#333}
   body[data-theme="light"] .fbdropbody textarea{background:#fafaf8;border-color:var(--line)}
+  .fbstate.saving{color:#cfcfcb;border-color:#333}
+  .fbstate.saving::before{animation:fbpulse 1s ease-in-out infinite}
+  .fbsaving{color:var(--accent);animation:fbpulse 1.4s ease-in-out infinite}
+  @keyframes fbpulse{50%{opacity:.35}}
   .fbempty{text-align:center;color:var(--muted);padding:50px 20px;border:1px dashed #262626;border-radius:16px}
   body[data-theme="light"] .fbtile,body[data-theme="light"] .fbcard{background:#fff;border-color:var(--line)}
   body[data-theme="light"] .fbtile b,body[data-theme="light"] .fbctitle,body[data-theme="light"] .fbsech h4{color:#141414}
@@ -599,6 +603,104 @@
   body[data-theme="light"] .fbbtn.quiet{background:transparent;border-color:transparent}
   body[data-theme="light"] .fbprev .fbpre{background:#f6f6f4;color:#222}
   body[data-theme="light"] .fbswitch input{background:#d6d6d2}
+  /* ===== inventory grid cards (2026-12-17) ===== */
+  .gridwrap{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+  .gc{border-radius:14px;border:1px solid #1f1f1f;transition:transform .18s,border-color .18s,box-shadow .18s}
+  .gc:hover{border-color:#303030;transform:translateY(-2px);box-shadow:0 14px 30px rgba(0,0,0,.5)}
+  .gc .gimg{height:auto;aspect-ratio:4/3;background:#0b0b0b;overflow:hidden}
+  .gc .gimg img{transition:transform .4s ease}
+  .gc:hover .gimg img{transform:scale(1.04)}
+  .gc .gimg .ph{color:#4a4a48;font-size:12px;font-weight:600;letter-spacing:.04em}
+  .gc .gimg:hover .ph{color:var(--accent)}
+  .gc-ref,.gc-st,.gc-price{position:absolute;background:rgba(10,10,10,.74);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);text-shadow:none}
+  .gc-ref{top:8px;left:8px;font-size:11px;font-weight:700;color:#fff;padding:3px 8px;border-radius:7px;font-variant-numeric:tabular-nums}
+  .gc-st{top:8px;right:8px;display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#e8e8e4;padding:3px 9px 3px 8px;border-radius:999px;cursor:pointer;border:1px solid rgba(255,255,255,.06);transition:border-color .15s}
+  .gc-st i{width:7px;height:7px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
+  .gc-st:hover{border-color:var(--c)}
+  .gc-price{left:8px;bottom:8px;display:flex;align-items:baseline;gap:6px;font-weight:750;font-size:15px;color:#fff;padding:3px 9px;border-radius:8px;font-variant-numeric:tabular-nums}
+  .gc-price small{font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#9a9a96}
+  .gc-body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:5px;flex:1;min-width:0}
+  .gc-name{font-size:13.5px;font-weight:650;line-height:1.3;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}
+  .gc-name .bundletag{margin-left:6px}
+  .gc-meta{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted);min-width:0;white-space:nowrap;min-height:16px;text-shadow:none}
+  .gc-type{display:inline-flex;align-items:center;gap:5px;color:#c9c9c5;flex-shrink:0;max-width:55%;overflow:hidden;text-overflow:ellipsis}
+  .gc-type i{width:7px;height:7px;border-radius:2px;flex-shrink:0}
+  .gc-when{overflow:hidden;text-overflow:ellipsis}
+  .gc-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:9px;border-top:1px solid #1c1c1c}
+  .gc-money{display:flex;flex-direction:column;min-width:0;line-height:1.25;font-variant-numeric:tabular-nums}
+  .gc-pl{font-size:15px;font-weight:750;white-space:nowrap}
+  .gc-pl.pos{color:#4ade80;text-shadow:0 0 12px rgba(74,222,128,.25)}
+  .gc-pl.neg{color:#f87171}
+  .gc-pl.none{color:#4a4a48}
+  .gc-sub{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:none}
+  .gc-acts{display:flex;gap:5px;flex-shrink:0}
+  .gc-btn{height:30px;min-width:30px;padding:0 10px;border-radius:9px;font-size:12.5px;font-weight:700;background:#161616;border:1px solid #2a2a2a;color:#d6d6d2;display:inline-flex;align-items:center;justify-content:center;line-height:1;text-shadow:none}
+  .gc-btn:hover{border-color:var(--orange-line);color:#fff}
+  .gc-btn.sell{background:var(--accent);border-color:var(--accent);color:#fff}
+  .gc-btn.sell:hover{background:#e0896b;box-shadow:0 0 14px rgba(217,119,87,.35)}
+  @media(hover:hover){.gc .gc-btn:not(.sell){opacity:.6;transition:opacity .15s}.gc:hover .gc-btn:not(.sell){opacity:1}}
+  .gc.st-void{opacity:.55}
+  @media(max-width:760px){.gridwrap{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.gc-body{padding:9px 10px 10px}.gc-name{font-size:12.5px}.gc-pl{font-size:14px}.gc-btn{height:28px;min-width:28px;padding:0 8px}.gc-when{display:none}}
+  body[data-theme="light"] .gc{border-color:var(--line)}
+  body[data-theme="light"] .gc-name{color:#141414}
+  body[data-theme="light"] .gc-type{color:#444}
+  body[data-theme="light"] .gc-foot{border-top-color:#ececea}
+  body[data-theme="light"] .gc-btn{background:#fff;border-color:var(--line);color:#333}
+  body[data-theme="light"] .gc-btn.sell{background:var(--accent);color:#fff}
+  body[data-theme="light"] .gc-pl.pos{color:#16a34a;text-shadow:none}
+  /* ===== inventory header (2026-12-17) ===== */
+  .ih-stats{display:flex;align-items:stretch;margin-top:10px;background:#0f0f0f;border:1px solid #1e1e1e;border-radius:14px;overflow-x:auto;scrollbar-width:none}
+  .ih-stats::-webkit-scrollbar{display:none}
+  .ih-stat{flex:1 1 0;min-width:110px;padding:9px 16px;display:flex;flex-direction:column;gap:1px;border-left:1px solid #1c1c1c;cursor:default}
+  .ih-stat:first-child{border-left:none}
+  .ih-stat b{font-size:19px;font-weight:750;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:-.01em;text-shadow:var(--glow-strong);white-space:nowrap}
+  .ih-stat b.pos{color:#4ade80;text-shadow:0 0 12px rgba(74,222,128,.3)}
+  .ih-stat b.neg{color:#f87171;text-shadow:none}
+  .ih-stat span{font-size:9.5px;text-transform:uppercase;letter-spacing:.15em;color:var(--muted);white-space:nowrap;text-shadow:none}
+  .ih-bar{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;margin-top:10px}
+  .ih-left,.ih-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+  .ih-left{flex:1 1 520px}
+  .ih-search{display:flex;align-items:center;gap:8px;height:32px;padding:0 8px 0 11px;background:#0d0d0d;border:1px solid #262626;border-radius:10px;flex:0 1 270px;min-width:180px;cursor:text;transition:border-color .15s,box-shadow .15s}
+  .ih-search:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(217,119,87,.14)}
+  .ih-search svg{color:#6f6f6b;flex-shrink:0}
+  .ih-search:focus-within svg{color:var(--accent)}
+  .ih-search input{flex:1;min-width:0;background:transparent;border:none;outline:none;color:var(--txt);font-size:13px;padding:0;height:100%}
+  .ih-search input::placeholder{color:#5f5f5b}
+  .ih-search kbd{font:600 10.5px ui-monospace,Menlo,monospace;color:#6f6f6b;border:1px solid #2a2a2a;border-radius:5px;padding:1px 6px;text-shadow:none}
+  .ih-search:focus-within kbd{display:none}
+  .ih-filters{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .ih-chip{height:30px;display:inline-flex;align-items:center;gap:8px;padding:0 11px;border-radius:9px;background:transparent;border:1px dashed #303030;color:#b4b4b0;font-size:12.5px;font-weight:600;white-space:nowrap;text-shadow:none}
+  .ih-chip:hover{border-color:#4a4a4a;color:#fff;box-shadow:none}
+  .ih-chip.on{border-style:solid;border-color:var(--orange-line);background:var(--orange-soft);color:#fff}
+  .ih-caret{width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px);opacity:.55;flex-shrink:0}
+  .ih-clear{height:30px;padding:0 6px;background:transparent;border:none;color:var(--accent);font-size:12.5px;font-weight:600;text-shadow:none}
+  .ih-clear:hover{color:#fff;box-shadow:none}
+  .ih-view{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .ih-sort{position:relative;display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 26px 0 10px;border:1px solid #262626;border-radius:9px;background:#121212;cursor:pointer}
+  .ih-sort:hover{border-color:#3a3a3a}
+  .ih-sort span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;text-shadow:none}
+  .ih-sort select{appearance:none;-webkit-appearance:none;background:transparent;border:none;outline:none;color:var(--txt);font-size:12.5px;font-weight:600;padding:0;cursor:pointer}
+  .ih-sort select option{background:#141414;color:#eee}
+  .ih-sort .ih-caret{position:absolute;right:11px;top:11px;pointer-events:none}
+  .ih-icon{height:30px;min-width:30px;padding:0 9px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:9px;background:#121212;border:1px solid #262626;color:#c9c9c5;font-size:12.5px;font-weight:600;text-shadow:none}
+  .ih-icon:hover{border-color:#3a3a3a;color:#fff;box-shadow:none}
+  .ih-icon.on{border-color:var(--orange-line);background:var(--orange-soft);color:#fff}
+  .ih-seg{display:inline-flex;padding:2px;gap:2px;background:#0d0d0d;border:1px solid #262626;border-radius:9px}
+  .ih-seg button{height:24px;width:30px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:none;border-radius:7px;background:transparent;color:#77776f}
+  .ih-seg button:hover{color:#fff;box-shadow:none}
+  .ih-seg button.on{background:#222;color:#fff;box-shadow:inset 0 -2px 0 var(--accent)}
+  .ih-div{width:1px;height:20px;background:#262626}
+  .ih-add{height:32px;padding:0 15px;border-radius:9px;font-size:13px}
+  #invMoreMenu{min-width:200px}
+  @media(max-width:760px){.ih-stat{min-width:92px;padding:8px 12px}.ih-stat b{font-size:16px}.ih-left{flex-basis:100%}.ih-search{flex:1 1 100%}.ih-right{width:100%;justify-content:space-between}.ih-div{display:none}}
+  body[data-theme="light"] .ih-stats,body[data-theme="light"] .ih-search,body[data-theme="light"] .ih-sort,body[data-theme="light"] .ih-icon,body[data-theme="light"] .ih-seg{background:#fff;border-color:var(--line)}
+  body[data-theme="light"] .ih-stat{border-left-color:var(--line)}
+  body[data-theme="light"] .ih-stat b{color:#141414}
+  body[data-theme="light"] .ih-stat b.pos{color:#16a34a}
+  body[data-theme="light"] .ih-chip{border-color:#cfcfcb;color:#444}
+  body[data-theme="light"] .ih-chip.on,body[data-theme="light"] .ih-icon.on{color:#9a4a30}
+  body[data-theme="light"] .ih-icon,body[data-theme="light"] .ih-sort select{color:#333}
+  body[data-theme="light"] .ih-seg button.on{background:#f1f1ef;color:#141414}
 </style>
 </head>
 <body>
@@ -619,22 +721,21 @@
     <button class="tab" id="tab-fb" onclick="switchPage('fb')">FB Listings</button>
   </div>
   <div id="invHead" style="display:none">
-    <div class="invtop">
-    <div class="invtoolbar">
-      <input id="search" class="search" placeholder="Search… or 7a / 7">
-      <button class="primary" id="addBtn" onclick="openModal()">+ Add transaction</button>
-      <button class="ghost" onclick="exportJSON()">Export</button>
-      <button class="ghost" onclick="document.getElementById('importfile').click()">Import</button>
-      <button class="ghost" onclick="exportCSV()">CSV</button>
+    <div class="ih-stats" id="stats"></div>
+    <div class="ih-bar">
+      <div class="ih-left">
+        <label class="ih-search" title="Search by name, or type a ref like 7a or a deal number like 7"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4.8" stroke="currentColor" stroke-width="1.6"/><path d="M10.6 10.6L14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><input id="search" placeholder="Search items, or 7a / 7" autocomplete="off" spellcheck="false"><kbd>/</kbd></label>
+        <div class="ih-filters" id="statusfilters"></div>
+      </div>
+      <div class="ih-right">
+        <div class="ih-view" id="viewctl"></div>
+        <span class="ih-div"></span>
+        <button class="primary ih-add" id="addBtn" onclick="openModal()">+ New deal</button>
+        <button class="ih-icon" id="invMoreBtn" onclick="toggleInvMore(event)" title="Export, import and CSV"><svg width="15" height="15" viewBox="0 0 16 16"><circle cx="3.5" cy="8" r="1.4" fill="currentColor"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/><circle cx="12.5" cy="8" r="1.4" fill="currentColor"/></svg></button>
+      </div>
       <input type="file" id="importfile" accept="application/json" style="display:none" onchange="importJSON(event)">
     </div>
-    <div class="stats" id="stats">
-    <div class="stat"><div class="n">47</div><div class="l">Transactions</div></div>
-    <div class="stat"><div class="n">120</div><div class="l">Items</div></div>
-    <div class="stat"><div class="n">$12,495</div><div class="l">Total spend</div></div>
-    <div class="stat"><div class="n" style="color:#eab308">10</div><div class="l">Incoming (shipping to me)</div></div><div class="stat"><div class="n" style="color:#f59e0b">0</div><div class="l">In house · Unlisted</div></div><div class="stat"><div class="n" style="color:#a855f7">46</div><div class="l">In house · Listed</div></div><div class="stat"><div class="n" style="color:#22c55e">64</div><div class="l">Sold · Shipped out</div></div></div>
-    </div>
-    <div class="filters" id="statusfilters"><span class="hint" style="margin-right:4px">Filter:</span><span class="chipfilter " onclick="toggleFilter(&#39;incoming&#39;)"><span class="dot" style="background:#eab308"></span>Incoming (shipping to me)</span><span class="chipfilter " onclick="toggleFilter(&#39;unlisted&#39;)"><span class="dot" style="background:#f59e0b"></span>In house · Unlisted</span><span class="chipfilter " onclick="toggleFilter(&#39;listed&#39;)"><span class="dot" style="background:#a855f7"></span>In house · Listed</span><span class="chipfilter " onclick="toggleFilter(&#39;sold&#39;)"><span class="dot" style="background:#22c55e"></span>Sold · Shipped out</span><select class="catselect" onchange="setCatFilter(this.value)"><option value="">All types</option><option>Accessories</option><option>Apple TV</option><option>Cameras</option><option>Console Games</option><option>DS Consoles</option><option>DS Games</option><option>Electronics</option><option>Lenses</option><option>Mac Mini</option><option>Sim Racing</option><option>Wearables</option></select><span class="viewtoggle" style="margin-left:auto"><button class="vbtn " onclick="setView(&#39;list&#39;)">List</button><button class="vbtn on" onclick="setView(&#39;grid&#39;)">Grid</button></span></div>
+    <div class="menu" id="invMoreMenu"><div class="opt" onclick="closeInvMore();exportJSON()">Export backup (JSON)</div><div class="opt" onclick="closeInvMore();document.getElementById('importfile').click()">Import backup…</div><div class="opt" onclick="closeInvMore();exportCSV()">Export CSV</div></div>
   </div>
 </header>
 <main>
@@ -2639,7 +2740,7 @@ function bucketMode(from,to){const days=(new Date(to)-new Date(from))/86400000;i
 
 /* ---- hosted persistence (server = source of truth, localStorage = offline cache) ---- */
 let AUTH=localStorage.getItem('it_token')||'';
-let saveTimer=null;
+let saveTimer=null, saveVer=0, savedVer=-1, saveFlight=null;
 async function api(method,path,body){
   const h={'Content-Type':'application/json'};if(AUTH)h['x-auth']=AUTH;
   const r=await fetch(path,{method,headers:h,body:body?JSON.stringify(body):undefined});
@@ -2647,11 +2748,28 @@ async function api(method,path,body){
   return r;
 }
 function load(){try{const r=localStorage.getItem(KEY);if(r){state=JSON.parse(r);return true;}}catch(e){}return false;}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}if(AUTH){clearTimeout(saveTimer);saveTimer=setTimeout(serverSave,700);}}
+function save(){saveVer++;try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}if(AUTH){clearTimeout(saveTimer);saveTimer=setTimeout(serverSave,700);}}
 // booted: true only once this page has really loaded the cloud data, so the empty startup placeholder can never be saved over it.
 // forceSave: set by Import, the one deliberate way to replace the cloud data with a smaller set.
 let booted=false,forceSave=false;
-async function serverSave(){if(!booted){setSync('Not synced — reload the page');return;}try{const r=await api('PUT','/api/state'+(forceSave?'?force=1':''),{data:state});if(r.status===409){setSync('Not saved — reload the page');alert('Williams did not save: this page has far fewer deals than the cloud copy, so saving could wipe your data. Reload the page to get the latest data. (To replace everything on purpose, use Import.)');return;}if(!r.ok)throw new Error('save '+r.status);forceSave=false;setSync('Saved to cloud');}catch(e){setSync('Offline — saved on this device');}}
+// one upload at a time: a save asked for while one is running waits for it, and only uploads again if something changed since
+async function serverSave(){if(!booted){setSync('Not synced — reload the page');return;}if(saveFlight)return saveFlight;
+  saveFlight=(async()=>{try{do{const v=saveVer;if(!(await serverSaveOnce()))break;savedVer=v;}while(savedVer!==saveVer);}finally{saveFlight=null;}})();return saveFlight;}
+/* Photos are stored on the server separately (item_images), keyed by a fingerprint of the picture.
+   A save sends the state with each item's photo swapped for its key (imgRef), plus only the photos the
+   server doesn't have yet — ~1–2 MB instead of ~22 MB. If the server is an older version (no imgStore),
+   the whole state with photos is sent as before. */
+let imgStoreOn=false, imgKeyOf=new Map(), serverImgKeys=new Set();
+function imgHash(str){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}
+  h1=Math.imul(h1^(h1>>>16),2246822507);h1^=Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507);h2^=Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0);}
+function imgKeyFor(img){let k=imgKeyOf.get(img);if(!k){k='i'+imgHash(img).toString(36)+'-'+img.length.toString(36);imgKeyOf.set(img,k);}return k;}
+function noteServerImgs(flag){imgStoreOn=!!flag;imgKeyOf=new Map();serverImgKeys=new Set();if(!imgStoreOn)return;
+  (state.transactions||[]).forEach(t=>(t.items||[]).forEach(it=>{if(it&&it.img&&it.imgRef){imgKeyOf.set(it.img,it.imgRef);serverImgKeys.add(it.imgRef);}}));}
+function savePayload(){if(!imgStoreOn)return {data:state};const images={};
+  const transactions=(state.transactions||[]).map(t=>({...t,items:(t.items||[]).map(it=>{const {img,...rest}=it;
+    if(img){const k=imgKeyFor(img);rest.imgRef=k;if(!serverImgKeys.has(k))images[k]=img;}else delete rest.imgRef;return rest;})}));
+  return {data:{...state,transactions},images};}
+async function serverSaveOnce(){setSync('Saving…');try{const body=savePayload();const r=await api('PUT','/api/state'+(forceSave?'?force=1':''),body);if(r.status===409){setSync('Not saved — reload the page');alert('Williams did not save: this page has far fewer deals than the cloud copy, so saving could wipe your data. Reload the page to get the latest data. (To replace everything on purpose, use Import.)');return false;}if(!r.ok)throw new Error('save '+r.status);forceSave=false;if(body.images){Object.keys(body.images).forEach(k=>serverImgKeys.add(k));try{const j=await r.json();if(j&&Array.isArray(j.missing)&&j.missing.length){j.missing.forEach(k=>serverImgKeys.delete(k));saveVer++;}}catch(_){}}setSync('Saved to cloud');return true;}catch(e){setSync('Offline — saved on this device');return false;}}
 function setSync(t){const el=document.getElementById('syncBadge');if(el){el.textContent=t;el.style.opacity='1';clearTimeout(el._t);el._t=setTimeout(()=>el.style.opacity='.55',1600);}}
 function uid(){return Math.random().toString(36).slice(2,9);}
 function num(v){return Number(v)||0;}
@@ -2788,13 +2906,12 @@ function renderStats(){
     if(it.status!=='sold'&&it.status!=='void'){invValue+=itemCost(t,it);if(it.expected!=null&&it.expected!=='')pending+=(Number(it.expected)-itemCost(t,it));}
     if(hasSaleData(it)){const d=daysToSell(t,it);if(d!=null){days+=d;daysN++;}}});});
   const avgDays=daysN?Math.round(days/daysN):null;
-  document.getElementById('stats').innerHTML=`
-    <div class="stat"><div class="n">${state.transactions.length}</div><div class="l">Transactions</div></div>
-    <div class="stat"><div class="n">${itemCount}</div><div class="l">Items</div></div>
-    <div class="stat"><div class="n">${money0(totalSpend)}</div><div class="l">Total spend</div></div>
-    <div class="stat"><div class="n">${money0(invValue)}</div><div class="l">Inventory value</div></div>
-    <div class="stat"><div class="n ${pending>=0?'pos':'neg'}">${money0(pending)}</div><div class="l">Pending profit</div></div>
-    <div class="stat"><div class="n">${avgDays!=null?avgDays+'d':'—'}</div><div class="l">Avg days to sell</div></div>`;
+  const pendTxt=(pending>=0?'+':'−')+money0(Math.abs(pending));
+  document.getElementById('stats').innerHTML=[
+    ['Deals',state.transactions.length,'Transactions'],['Items',itemCount,''],['Spent',money0(totalSpend),'Total paid for all deals'],
+    ['In stock',money0(invValue),'Cost of everything not sold yet'],['Pending profit',pendTxt,'Expected value minus cost, for unsold items with an expected price',pending>=0?'pos':'neg'],
+    ['Avg days to sell',avgDays!=null?avgDays+'d':'—','']
+  ].map(([l,v,tip,c])=>`<div class="ih-stat"${tip?` title="${esc(tip)}"`:''}><b class="${c||''}">${v}</b><span>${l}</span></div>`).join('');
 }
 const PERIOD_LABELS={all:'All time',day:'Last day',week:'Last week',month:'Last month','3m':'Last 3 months','6m':'Last 6 months',year:'Last year',fy:'This financial year',lastfy:'Last financial year'};
 function renderFilters(){
@@ -2805,21 +2922,26 @@ function renderFilters(){
   const cLbl=costOn?`Cost · ${filterCostMin!=null?'$'+filterCostMin:'$0'}–${filterCostMax!=null?'$'+filterCostMax:'∞'}`:'Cost';
   const brLbl=filterBrokers.size?`Sold at · ${filterBrokers.size}`:'Sold at';
   const any=filterStatuses.size||filterCats.size||filterPeriod!=='all'||costOn||filterBrokers.size;
+  const chip=(on,kind,lbl)=>`<button class="ih-chip ${on?'on':''}" onclick="openFilterMenu(event,'${kind}')">${esc(lbl)}<i class="ih-caret"></i></button>`;
   document.getElementById('statusfilters').innerHTML=
-    `<button class="fbtn ${filterStatuses.size?'on':''}" onclick="openFilterMenu(event,'status')">${sLbl}</button>`+
-    `<button class="fbtn ${filterCats.size?'on':''}" onclick="openFilterMenu(event,'type')">${tLbl}</button>`+
-    `<button class="fbtn ${filterPeriod!=='all'?'on':''}" onclick="openFilterMenu(event,'period')">${esc(pLbl)}</button>`+
-    `<button class="fbtn ${costOn?'on':''}" onclick="openFilterMenu(event,'cost')">${esc(cLbl)}</button>`+
-    `<button class="fbtn ${filterBrokers.size?'on':''}" onclick="openFilterMenu(event,'broker')">${brLbl}</button>`+
-    (any?`<button class="fbtn clear" onclick="clearFilters()">✕ clear</button>`:'')+
-    `<span style="margin-left:auto;display:flex;gap:8px;align-items:center">`+
-      `<select class="rangesel" onchange="setSortKey(this.value)" title="Sort by">`+[['deal','Deal no.'],['date','Date purchased'],['cost','Purchase value'],['sell','Sell value'],['profit','Profit'],['held','Days held'],['status','Status']].map(([k,l])=>`<option value="${k}" ${sortKey===k?'selected':''}>Sort: ${l}</option>`).join('')+`</select>`+
-      `<button class="fbtn" onclick="toggleSortDir()" title="${sortDir==='asc'?'Ascending':'Descending'}">${sortDir==='asc'?'▲':'▼'}</button>`+
-      `<button class="fbtn ${groupByDeal?'on':''}" onclick="toggleGroupByDeal()" title="Group items under their deal/transaction">⊞ Deals</button>`+
-      (groupByDeal?`<button class="fbtn" onclick="expandAllDeals(true)">Expand all</button><button class="fbtn" onclick="expandAllDeals(false)">Collapse all</button>`:'')+
-      `<span class="viewtoggle"><button class="vbtn ${viewMode==='list'?'on':''}" onclick="setView('list')">List</button><button class="vbtn ${viewMode==='grid'?'on':''}" onclick="setView('grid')">Grid</button></span>`+
-    `</span>`;
+    chip(filterStatuses.size,'status',sLbl)+chip(filterCats.size,'type',tLbl)+chip(filterPeriod!=='all','period',pLbl)+chip(costOn,'cost',cLbl)+chip(filterBrokers.size,'broker',brLbl)+
+    (any?`<button class="ih-clear" onclick="clearFilters()">Clear filters</button>`:'');
+  const v=document.getElementById('viewctl');if(!v)return;
+  const sorts=[['deal','Deal no.'],['date','Date bought'],['cost','Cost'],['sell','Sell value'],['profit','Profit'],['held','Days held'],['status','Status']];
+  v.innerHTML=
+    `<label class="ih-sort" title="Sort by"><span>Sort</span><select onchange="setSortKey(this.value)">${sorts.map(([k,l])=>`<option value="${k}" ${sortKey===k?'selected':''}>${l}</option>`).join('')}</select><i class="ih-caret"></i></label>`+
+    `<button class="ih-icon" onclick="toggleSortDir()" title="${sortDir==='asc'?'Ascending — click to flip':'Descending — click to flip'}"><svg width="14" height="14" viewBox="0 0 16 16" style="transform:rotate(${sortDir==='asc'?0:180}deg);transition:transform .2s"><path d="M8 13V3M4 7l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`+
+    `<button class="ih-icon ${groupByDeal?'on':''}" onclick="toggleGroupByDeal()" title="Group items under their deal">By deal</button>`+
+    (groupByDeal?`<button class="ih-icon" onclick="expandAllDeals(true)" title="Expand all deals">Expand</button><button class="ih-icon" onclick="expandAllDeals(false)" title="Collapse all deals">Collapse</button>`:'')+
+    `<span class="ih-seg"><button class="${viewMode==='list'?'on':''}" onclick="setView('list')" title="List view"><svg width="14" height="14" viewBox="0 0 16 16"><path d="M2.5 4h11M2.5 8h11M2.5 12h11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button><button class="${viewMode==='grid'?'on':''}" onclick="setView('grid')" title="Grid view"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><rect x="2" y="2" width="5" height="5" rx="1.3"/><rect x="9" y="2" width="5" height="5" rx="1.3"/><rect x="2" y="9" width="5" height="5" rx="1.3"/><rect x="9" y="9" width="5" height="5" rx="1.3"/></svg></button></span>`;
 }
+function toggleInvMore(e){e.stopPropagation();const m=document.getElementById('invMoreMenu');if(!m)return;if(m.parentNode!==document.body)document.body.appendChild(m);
+  if(m.classList.contains('show')){m.classList.remove('show');return;}m.classList.add('show');const r=e.currentTarget.getBoundingClientRect();
+  m.style.top=(r.bottom+6)+'px';m.style.left=Math.max(8,r.right-m.offsetWidth)+'px';}
+function closeInvMore(){const m=document.getElementById('invMoreMenu');if(m)m.classList.remove('show');}
+document.addEventListener('click',closeInvMore);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeInvMore();
+  if(e.key==='/'&&page==='inv'&&!e.metaKey&&!e.ctrlKey&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'')){e.preventDefault();const s=document.getElementById('search');if(s){s.focus();s.select();}}});
 function buildFilterMenu(kind){
   if(kind==='status'){const cc={};flatItems().forEach(({it})=>{cc[it.status]=(cc[it.status]||0)+1;});return STATUSES.map(s=>`<div class="opt" onclick="toggleFilter('${s.id}')"><span class="dot" style="background:${s.raw}"></span>${s.label} <span class="hint">(${cc[s.id]||0})</span><span style="margin-left:auto;color:var(--accent)">${filterStatuses.has(s.id)?'✓':''}</span></div>`).join('');}
   if(kind==='type'){const c=allTypes();return c.length?c.map(t=>`<div class="opt" onclick="toggleCat('${esc(t)}')">${esc(t)}<span style="margin-left:auto;color:var(--accent)">${filterCats.has(t)?'✓':''}</span></div>`).join(''):'<div class="opt">No types yet</div>';}
@@ -2912,20 +3034,26 @@ function itemRowHtml(r){
       <td class="c-act"><div class="actpills"><button class="pill ${sold?'done':'sell'}" title="${sold?'Sold — edit details':'Mark as sold'}" onclick="openSale('${r.t.id}','${r.it.id}')">${sold?'✓ Sold':'+ Sell'}</button><button class="pill" onclick="openModal('${r.t.id}')">Edit</button></div></td>
     </tr>`;
 }
+function gcDate(iso){const d=new Date(String(iso).slice(0,10)+'T00:00:00');if(isNaN(d))return fmtDate(iso);return d.toLocaleDateString('en-AU',{day:'numeric',month:'short'})+(d.getFullYear()!==new Date().getFullYear()?' '+String(d.getFullYear()).slice(2):'');}
 function gcardHtml(r){
-  const s=STATUS[r.it.status]||STATUSES[2];
-  const tags=(r.it.tags||[]).map(tg=>`<span class="tag sm" style="background:${hashColor(tg)}">${esc(tg)}</span>`).join('');
-  const sold=r.it.status==='sold';
-  const img=r.it.img?`<img src="${r.it.img}" alt="">`:`<span class="ph">+ add photo</span>`;
-  return `<div class="gcard">
-      <div class="gimg" title="Click to add/change image" onclick="openImgMenu(event,'${r.t.id}','${r.it.id}')">${img}<div class="gtop"><span class="gref">#${esc(itemRef(r.t,r.it))}</span><span class="statusbadge sm" style="background:rgba(6,9,18,.82);color:${s.raw};border-color:${s.raw}88" onclick="event.stopPropagation();openStatusMenu(event,'${r.t.id}','${r.it.id}')"><span class="dot" style="background:${s.raw}"></span>${s.label}</span></div></div>
-      <div class="gbody">
-        <div class="gname">${esc(r.it.name)}${r.it.isBundle?'<span class="bundletag">BUNDLE</span>':''}</div>
-        ${tags?`<div class="tags">${tags}</div>`:''}
-        ${soldMeta(r.t,r.it)}
-        <div class="gfoot">
-          <span><span class="price" title="part of ${money(r.t.price)} deal">${money(itemCost(r.t,r.it))}</span><div>${plCellHtml(r.t,r.it)}</div></span>
-          <span class="actpills"><button class="pill ${sold?'done':'sell'}" title="${sold?'Sold — edit':'Mark as sold'}" onclick="openSale('${r.t.id}','${r.it.id}')">${sold?'✓ Sold':'+ Sell'}</button><button class="pill" onclick="openModal('${r.t.id}')">Edit</button></span>
+  const t=r.t,it=r.it,s=STATUS[it.status]||STATUSES[2],sold=it.status==='sold',tid=t.id,iid=it.id;
+  const img=it.img?`<img src="${it.img}" alt="" loading="lazy">`:`<span class="ph">＋ Add photo</span>`;
+  const type=(it.tags||[])[0];const pl=estPL(t,it);const gross=sold?saleGross(it):0;
+  const price=sold&&gross>0?money(gross):(!sold&&it.expected)?money(it.expected):'';
+  const when=sold&&it.sale&&it.sale.date?(()=>{const h=daysToSell(t,it);return `Sold ${gcDate(it.sale.date)}${h!=null&&h>=0?' · '+h+'d':''}`;})():(t.date?`Bought ${gcDate(t.date)}`:'');
+  const sub=[`${money0(itemCost(t,it))} cost`,pl&&!pl.est&&gross>0?(pl.val/gross*100).toFixed(0)+'%':pl&&pl.est?'est.':''].filter(Boolean).join(' · ');
+  return `<div class="gcard gc st-${esc(it.status)}">
+      <div class="gimg" title="Add or change photo" onclick="openImgMenu(event,'${tid}','${iid}')">${img}
+        <span class="gc-ref">#${esc(itemRef(t,it))}</span>
+        <span class="gc-st" style="--c:${s.raw}" title="Change status" onclick="event.stopPropagation();openStatusMenu(event,'${tid}','${iid}')"><i></i>${s.label}</span>
+        ${price?`<span class="gc-price"><small>${sold?'Sold':'Est.'}</small>${price}</span>`:''}
+      </div>
+      <div class="gc-body">
+        <div class="gc-name" title="${esc(it.name)}">${esc(it.name)}${it.isBundle?'<span class="bundletag">BUNDLE</span>':''}</div>
+        <div class="gc-meta">${type?`<span class="gc-type"><i style="background:${hashColor(type)}"></i>${esc(type)}</span>`:''}${when?`<span class="gc-when">${when}</span>`:''}</div>
+        <div class="gc-foot">
+          <div class="gc-money" title="Cost is this item's share of the ${money(t.price)} deal">${pl?`<span class="gc-pl ${pl.val>=0?'pos':'neg'}">${pl.val>=0?'+':'−'}${money(Math.abs(pl.val))}</span>`:'<span class="gc-pl none">—</span>'}<span class="gc-sub">${sub}</span></div>
+          <div class="gc-acts">${sold?`<button class="gc-btn" title="Sale details" onclick="openSale('${tid}','${iid}')">$</button>`:`<button class="gc-btn sell" title="Mark as sold" onclick="openSale('${tid}','${iid}')">Sell</button>`}<button class="gc-btn" title="Edit deal" onclick="openModal('${tid}')">✎</button></div>
         </div>
       </div>
     </div>`;
@@ -3303,7 +3431,7 @@ function renderStatements(){
    the listings and keeps their lists current. */
 const FB_GAME_TYPES=['DS Games','Gamecube','PS1','PS2','PS3','PS4','Xbox','Nintendo 64','SNES','NES','Sega','Wii','Switch','Gameboy'];
 const FB_DEFAULT_INTRO='{platform} games for sale — prices listed below, message me for any of them.\n\nGot other listings on my page as well with other games.\n\nPickup Taringa 4068 or can Post if covered.';
-let fbData=null, fbLoadTimer=null, fbLoading=false, fbOpen=new Set(), fbShowOlder=false, fbShowSkipped=false, fbShowSettings=false, fbIntroOpen=false;
+let fbData=null, fbLoadTimer=null, fbLoading=false, fbOpen=new Set(), fbShowOlder=false, fbShowSkipped=false, fbShowSettings=false, fbIntroOpen=false, fbBusy=new Set();
 function fbCfg(){
   if(!state.fbDeals||typeof state.fbDeals!=='object'){
     const maxDeal=state.transactions.reduce((m,t)=>Math.max(m,Number(t.txnNumber)||0),0);
@@ -3318,9 +3446,14 @@ function fbSet(key,val){const c=fbCfg();
   if(key==='soldCount')val=Math.max(0,Math.min(50,Math.round(num(val))));
   if(key==='minGames')val=Math.max(1,Math.round(num(val))||1);
   if(key==='fromDeal')val=Math.max(0,Math.round(num(val)));
-  c[key]=val;save();renderFbSettings();fbQueueLoad();}
+  c[key]=val;save();renderFbSettings();if(key==='enabled'||key==='fromDeal')fbPredict();fbQueueLoad();}
 function fbToggleType(t){const c=fbCfg();const i=c.types.findIndex(x=>x.toLowerCase()===t.toLowerCase());if(i>=0)c.types.splice(i,1);else c.types.push(t);save();renderFbSettings();fbQueueLoad();}
-function fbListToggle(list,key,on){const c=fbCfg();c[list]=c[list].filter(k=>k!==key);if(on)c[list].push(key);save();fbQueueLoad();}
+function fbListToggle(list,key,on){const c=fbCfg();c[list]=c[list].filter(k=>k!==key);if(on)c[list].push(key);save();fbPredict();fbQueueLoad();}
+// move lots to where they'll end up straight away, tagged "Saving…" until the server confirms
+function fbPredict(){if(!fbData)return;const c=fbCfg(),sk=new Set(c.skip),inc=new Set(c.include);
+  (fbData.groups||[]).forEach(g=>{if(g.status==='live')return;const older=!(c.fromDeal!=null&&Number(g.deal)>=Number(c.fromDeal))&&!inc.has(g.key);
+    const s=sk.has(g.key)?'skipped':g.pendingCount?'waiting':older?'older':c.enabled?'ready':'paused';if(s!==g.status){g.status=s;fbBusy.add(g.key);}});
+  renderFbGroups();}
 function fbSkip(key,on){fbListToggle('skip',key,on);}
 function fbInclude(key){fbListToggle('include',key,true);fbListToggle('skip',key,false);}
 async function fbLink(key){const g=((fbData&&fbData.groups)||[]).find(x=>x.key===key);if(!g)return;const v=prompt('Paste the Facebook listing link (or its number) for #'+g.deal+' '+g.platform+' games.\n\nWilliams will then keep its game list up to date.','');if(v==null)return;const m=String(v).match(/marketplace\/(?:item|edit\/\?listing_id=)\/?(\d{6,})/)||String(v).trim().match(/^(\d{6,})$/);if(!m){alert('That doesn\'t look like a Facebook Marketplace listing link. It should look like facebook.com/marketplace/item/1234567890/');return}try{await api('POST','/api/fb/deals/created',{key,listingId:m[1],hash:''})}catch(e){alert('Could not save the link: '+(e.message||e));return}fbLoad()}
@@ -3328,14 +3461,15 @@ async function fbForget(key){if(!confirm('Forget the Facebook listing for this g
   try{await api('POST','/api/fb/deals/forget',{key});}catch(e){}fbLoad();}
 function fbTogglePreview(key){fbOpen.has(key)?fbOpen.delete(key):fbOpen.add(key);renderFbGroups();}
 // wait for the cloud save to land, then ask the server for fresh groups
-function fbQueueLoad(){clearTimeout(fbLoadTimer);fbLoadTimer=setTimeout(async()=>{clearTimeout(saveTimer);if(AUTH)await serverSave();fbLoad();},900);}
+function fbQueueLoad(){const info=document.getElementById('fbInfo');if(info)info.innerHTML='<span class="fbsaving">● Saving changes…</span> lots update once the save finishes (can take up to a minute).';
+  clearTimeout(fbLoadTimer);fbLoadTimer=setTimeout(async()=>{clearTimeout(saveTimer);if(AUTH)await serverSave();fbLoad();},900);}
 async function fbLoad(refreshPrices){
   if(fbLoading)return;fbLoading=true;
   const info=document.getElementById('fbInfo');
   try{
     const r=await api('GET','/api/fb/deals'+(refreshPrices?'?refresh=1':''));const j=await r.json();
     if(j.error)throw new Error(j.error);
-    fbData=j;
+    fbData=j;fbBusy.clear();
     const p=j.prices||{};
     if(info)info.innerHTML=(p.ok?`<span class="pos">● eBay prices loaded</span> for ${p.count} listed ref${p.count===1?'':'s'}`:`<span style="color:#f59e0b">● eBay prices unavailable</span>${p.error?' ('+esc(p.error)+')':''} — using expected prices. If this mentions scope/permission, click Disconnect then Connect eBay on Home once.`);
   }catch(e){if(info&&e.message!=='unauth')info.innerHTML='<span class="neg">Could not load: '+esc(e.message)+'</span>';}
@@ -3392,6 +3526,7 @@ function fbRow(g,map){
   const st=FB_STATUS[g.status]||{t:g.status,c:'off'};
   let pill=`<span class="fbstate ${st.c}">${st.t}</span>`;
   if(g.status==='live'&&g.needsUpdate)pill+=`<span class="fbstate due">List changed</span>`;
+  if(fbBusy.has(g.key))pill+=`<span class="fbstate saving">Saving…</span>`;
   const stats=[`<span><b>${g.available.length}</b> available</span>`,g.soldCount?`<span><b>${g.soldCount}</b> sold</span>`:''].filter(Boolean).join('');
   const notes=[g.status==='waiting'?`<span class="warn">${g.pendingCount} game${g.pendingCount===1?'':'s'} still unlisted or incoming</span>`:'',
     g.available.length?`<span>Prices: ${g.priced.ebay} eBay, ${g.priced.expected} expected${g.priced.none?`, ${g.priced.none} none`:''}</span>`:'',
@@ -3472,7 +3607,7 @@ async function ebaySync(){
     if(j.error){msg.innerHTML='<span class="neg">Sync error: '+esc(j.error)+'</span>';return;}
     // reload fresh data from server
     const sr=await api('GET','/api/state');const sj=await sr.json();
-    if(sj&&sj.data&&Array.isArray(sj.data.transactions)){state=sj.data;migrate();try{localStorage.setItem(KEY,JSON.stringify(state));}catch(_){}}
+    if(sj&&sj.data&&Array.isArray(sj.data.transactions)){state=sj.data;noteServerImgs(sj.imgStore);migrate();try{localStorage.setItem(KEY,JSON.stringify(state));}catch(_){}}
     msg.innerHTML=`<span class="pos">Synced ${j.matched} new sold</span>${j.updated?` · refreshed ${j.updated}`:''}${j.reverted?` · corrected ${j.reverted} back to active`:''} from ${j.orders} eBay orders${j.unmatched?` · ${j.unmatched} line(s) no SKU match`:''}${j.skippedUnpaid?` · skipped ${j.skippedUnpaid} unpaid/cancelled`:''}${j.skuOverlap?` · <span style="color:#eab308">${j.skuOverlap} ref(s) skipped — already sold under a different listing, remove them from that listing's SKU field</span>`:''}.`;
     renderHome();
   }catch(e){msg.innerHTML='<span class="neg">Sync failed.</span>';}
@@ -3943,7 +4078,7 @@ async function bootHosted(){
   try{
     const r=await api('GET','/api/state');const j=await r.json();
     serverOk=true;
-    if(j&&j.data&&Array.isArray(j.data.transactions)){state=j.data;fromServer=true;}
+    if(j&&j.data&&Array.isArray(j.data.transactions)){state=j.data;fromServer=true;noteServerImgs(j.imgStore);}
   }catch(e){if(e.message==='unauth')return;serverOk=false;}
   if(!fromServer){
     if(!load()||!Array.isArray(state.transactions)){state=JSON.parse(JSON.stringify(EMBEDDED_DATA));}

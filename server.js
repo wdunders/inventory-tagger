@@ -30,7 +30,9 @@ async function initDB() {
     await pool.query('CREATE TABLE IF NOT EXISTS app_state (id INT PRIMARY KEY, data JSONB, updated_at TIMESTAMPTZ DEFAULT now())');
     await pool.query('CREATE TABLE IF NOT EXISTS ebay_tokens (id INT PRIMARY KEY, refresh_token TEXT, access_token TEXT, expires_at BIGINT)');
     await pool.query('CREATE TABLE IF NOT EXISTS backups (id SERIAL PRIMARY KEY, ts TIMESTAMPTZ DEFAULT now(), data JSONB)');
+    await pool.query('CREATE TABLE IF NOT EXISTS item_images (key TEXT PRIMARY KEY, img TEXT, created_at TIMESTAMPTZ DEFAULT now())');
     console.log('Postgres connected.');
+    await migrateImages();
   } else {
     console.warn('!! No DATABASE_URL set — using in-memory store. Data will NOT survive a restart. (Fine for local testing.)');
   }
@@ -53,13 +55,71 @@ app.post('/api/login', (req, res) => {
   res.status(401).json({ error: 'bad password' });
 });
 
+/* ---- item photos live in their own table (item_images), keyed by a fingerprint of the picture ----
+   The saved state only holds each item's imgRef, so a save is ~1–2 MB instead of ~22 MB, and the page
+   uploads only photos the server doesn't have yet. Loading still returns every item with its img filled in.
+   A page that still sends photos inside the items (older version) works too: they're pulled out here. */
+let memImgs = {};
+function imgHash(str) { // cyrb53 — same function as the page uses
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let i = 0, ch; i < str.length; i++) { ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507); h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507); h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return 4294967296 * (2097151 & h2) + (h1 >>> 0);
+}
+function imgKey(img) { return 'i' + imgHash(img).toString(36) + '-' + img.length.toString(36); }
+function eachItem(data, fn) { ((data && data.transactions) || []).forEach(t => ((t && t.items) || []).forEach(it => { if (it && typeof it === 'object') fn(it); })); }
+// move any photos stored inside items out into a {key: img} map (mutates data: img removed, imgRef set)
+function takeImages(data) {
+  const imgs = {};
+  eachItem(data, it => {
+    if (typeof it.img === 'string' && it.img) { const k = imgKey(it.img); imgs[k] = it.img; it.imgRef = k; }
+    if ('img' in it) delete it.img;
+  });
+  return imgs;
+}
+async function storeImages(map) {
+  const keys = Object.keys(map).filter(k => typeof map[k] === 'string' && map[k] && /^[A-Za-z0-9_-]{1,80}$/.test(k));
+  if (!pool) { keys.forEach(k => { memImgs[k] = map[k]; }); return keys.length; }
+  for (const k of keys) await pool.query('INSERT INTO item_images(key, img) VALUES($1, $2) ON CONFLICT (key) DO NOTHING', [k, map[k]]);
+  return keys.length;
+}
+async function haveImages(keys) {
+  if (!keys.length) return new Set();
+  if (!pool) return new Set(keys.filter(k => memImgs[k]));
+  const r = await pool.query('SELECT key FROM item_images WHERE key = ANY($1)', [keys]);
+  return new Set(r.rows.map(x => x.key));
+}
+// fill every item's img from the table (for sending state to the page)
+async function attachImages(data) {
+  const refs = new Set(); eachItem(data, it => { if (it.imgRef && !it.img) refs.add(it.imgRef); });
+  if (!refs.size) return data;
+  let map = {};
+  if (pool) { const r = await pool.query('SELECT key, img FROM item_images WHERE key = ANY($1)', [[...refs]]); r.rows.forEach(x => { map[x.key] = x.img; }); }
+  else map = memImgs;
+  eachItem(data, it => { if (it.imgRef && !it.img && map[it.imgRef]) it.img = map[it.imgRef]; });
+  return data;
+}
+// one-off at startup: move photos still inside the saved state into item_images
+async function migrateImages() {
+  try {
+    const r = await pool.query('SELECT data FROM app_state WHERE id = 1');
+    const data = r.rows[0] && r.rows[0].data; if (!data) return;
+    const imgs = takeImages(data); const n = Object.keys(imgs).length; if (!n) return;
+    await storeImages(imgs);
+    await pool.query('UPDATE app_state SET data = $1 WHERE id = 1', [data]);
+    console.log('moved', n, 'item photos into item_images');
+  } catch (e) { console.error('image migration failed (state left as it was):', e.message); }
+}
+
 app.get('/api/state', auth, async (req, res) => {
   try {
     if (pool) {
       const r = await pool.query('SELECT data FROM app_state WHERE id = 1');
-      return res.json({ data: r.rows[0] ? r.rows[0].data : null });
+      const data = r.rows[0] ? r.rows[0].data : null;
+      return res.json({ data: data ? await attachImages(data) : null, imgStore: true });
     }
-    res.json({ data: mem });
+    res.json({ data: mem ? await attachImages(JSON.parse(JSON.stringify(mem))) : mem, imgStore: true });
   } catch (e) {
     console.error(e);
     res.status(500).json({ error: 'load failed' });
@@ -81,6 +141,14 @@ app.put('/api/state', auth, async (req, res) => {
           return res.status(409).json({ error: 'refusing to replace ' + curN + ' deals with ' + data.transactions.length + ' (reload the page, or Import to replace on purpose)' });
         }
       }
+    }
+    // photos: ones sent separately + any still inside items (older page) go to item_images; state keeps only imgRef
+    const imgs = Object.assign(takeImages(data), (req.body.images && typeof req.body.images === 'object') ? req.body.images : {});
+    await storeImages(imgs);
+    const refs = new Set(); eachItem(data, it => { if (it.imgRef) refs.add(it.imgRef); });
+    const have = await haveImages([...refs]);
+    const missing = [...refs].filter(k => !have.has(k));   // the page thought we had these: it will send them on its next save
+    if (pool) {
       await snapshotBackup();
       await pool.query(
         'INSERT INTO app_state (id, data, updated_at) VALUES (1, $1, now()) ON CONFLICT (id) DO UPDATE SET data = $1, updated_at = now()',
@@ -89,7 +157,7 @@ app.put('/api/state', auth, async (req, res) => {
     } else {
       mem = data;
     }
-    res.json({ ok: true });
+    res.json({ ok: true, missing });
   } catch (e) {
     console.error(e);
     res.status(500).json({ error: 'save failed' });
@@ -171,6 +239,7 @@ function stripImages(data) {
   return clone;
 }
 async function saveStateInternal(d) {
+  await storeImages(takeImages(d));
   if (pool) { await snapshotBackup(); await pool.query('INSERT INTO app_state(id,data,updated_at) VALUES(1,$1,now()) ON CONFLICT(id) DO UPDATE SET data=$1,updated_at=now()', [d]); }
   else mem = d;
 }
