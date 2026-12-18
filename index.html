@@ -1,7 +1,12 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Williams">
 <title>Williams</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0a0a'/%3E%3Ctext x='32' y='46' font-family='Arial,Helvetica,sans-serif' font-size='42' font-weight='bold' fill='%23d97757' text-anchor='middle'%3EW%3C/text%3E%3C/svg%3E">
 <script>
@@ -701,6 +706,135 @@
   body[data-theme="light"] .ih-chip.on,body[data-theme="light"] .ih-icon.on{color:#9a4a30}
   body[data-theme="light"] .ih-icon,body[data-theme="light"] .ih-sort select{color:#333}
   body[data-theme="light"] .ih-seg button.on{background:#f1f1ef;color:#141414}
+  /* ===== phone layout (2026-12-18) ===== */
+  .mnav{display:none}
+  @media(max-width:760px){
+    /* no iOS zoom-on-focus: inputs must be 16px+ */
+    input,select,textarea,.search,.ih-search input,.field input,.field select,.field textarea,.expform input,.expform select{font-size:16px!important}
+    html,body{overflow-x:hidden}
+    body{-webkit-tap-highlight-color:transparent}
+    /* header: slim, scrolls away; bottom tab bar does navigation */
+    header{position:relative;backdrop-filter:none;-webkit-backdrop-filter:none;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:#0a0a0a}
+    .brandbar{justify-content:space-between;min-height:34px}
+    .brand{font-size:17px!important;letter-spacing:.26em}
+    .rightctl{position:static;transform:none;gap:6px}
+    .rightctl button{padding:6px 11px;font-size:12.5px;border-radius:999px}
+    #syncBadge{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom));z-index:45;background:rgba(20,20,20,.92);border:1px solid #2a2a2a;border-radius:999px;padding:6px 12px;font-size:12px!important;color:#ddd!important;pointer-events:none;white-space:nowrap;transition:opacity .3s}
+    #syncBadge[style*="opacity: 0.55"],#syncBadge[style*="opacity:.55"]{opacity:0!important}
+    .tabs.tabscenter{display:none}
+    .mnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(10,10,10,.94);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid #1e1e1e;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+    .mnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;border-radius:12px;padding:6px 0 4px;color:#77776f;font-size:10.5px;font-weight:600;box-shadow:none!important;text-shadow:none}
+    .mnav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    .mnav button.on{color:#fff}
+    .mnav button.on svg{stroke:var(--accent);filter:drop-shadow(0 0 6px rgba(217,119,87,.55))}
+    main{padding:12px 12px calc(96px + env(safe-area-inset-bottom))!important}
+    /* every grid becomes one column that can shrink (charts/tables were forcing 800px+) */
+    .homegrid,.chartgrid,.calcwrap,.recentgrid{grid-template-columns:minmax(0,1fr)!important}
+    .card,.homegrid>*,.chartgrid>*,.calcwrap>*{min-width:0}
+    .card{padding:16px;border-radius:16px}
+    .overview-head{gap:8px}
+    .stats{gap:8px}
+    .stat{flex:1 1 calc(50% - 8px);min-width:0}
+    #taxReport,#expenseList,#incomeStmt,.stmt{overflow-x:auto;-webkit-overflow-scrolling:touch}
+    /* inventory header */
+    #invHead .ih-stats{margin-top:8px}
+    .ih-bar{gap:8px;margin-top:8px}
+    .ih-left{flex:1 1 100%;flex-direction:column;align-items:stretch;gap:8px}
+    .ih-search{flex:none;width:100%;height:40px;border-radius:12px}
+    .ih-search kbd{display:none}
+    .ih-filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:0 12px;-webkit-overflow-scrolling:touch}
+    .ih-filters::-webkit-scrollbar{display:none}
+    .ih-chip{height:34px;flex-shrink:0}
+    .ih-right{width:100%;flex-wrap:nowrap;justify-content:space-between}
+    .ih-view{flex-wrap:nowrap;gap:6px;min-width:0}
+    .ih-sort{height:34px;min-width:0}
+    .ih-sort select{max-width:96px}
+    .ih-icon,.ih-seg{height:34px}
+    .ih-seg button{height:28px}
+    .ih-div{display:none}
+    .ih-add{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:41;height:52px;width:52px;padding:0;border-radius:50%;font-size:0;box-shadow:0 8px 24px rgba(217,119,87,.45),0 0 0 1px rgba(255,255,255,.06) inset}
+    .ih-add::before{content:"+";font-size:28px;font-weight:400;line-height:1}
+    /* inventory list view: each item becomes a stacked row instead of a 7-column table */
+    #tbl{display:block!important;overflow:visible}
+    #tbl thead{display:none!important}
+    #tbl tbody{display:block!important;min-width:0!important;width:100%}
+    #tbl tr.itemrow{display:grid;grid-template-columns:28px auto 1fr auto;grid-template-areas:"cb ref ref date" ". item item item" ". price pl act";gap:6px 8px;align-items:center;padding:12px 4px;border-bottom:1px solid #1a1a1a}
+    #tbl tr.itemrow td{display:block;padding:0;border:none}
+    #tbl tr.itemrow td:nth-child(1){grid-area:cb}
+    #tbl tr.itemrow td:nth-child(2){grid-area:ref}
+    #tbl tr.itemrow td:nth-child(3){grid-area:item;min-width:0}
+    #tbl tr.itemrow td:nth-child(4){grid-area:date;text-align:right;font-size:11.5px}
+    #tbl tr.itemrow td:nth-child(4) .plest{display:none}
+    #tbl tr.itemrow td:nth-child(5){grid-area:price;font-size:12.5px;color:var(--muted)}
+    #tbl tr.itemrow td:nth-child(6){grid-area:pl}
+    #tbl tr.itemrow td:nth-child(6) .plest{display:inline;margin-left:6px}
+    #tbl tr.itemrow td:nth-child(7){grid-area:act}
+    #tbl .itemcell{gap:10px}
+    #tbl .itemname{font-size:14px}
+    #tbl tr.dealhdr{display:block}
+    #tbl tr.dealhdr td{display:block;padding:10px 6px}
+    .actpills .pill{padding:7px 14px;font-size:12.5px}
+    .bulkcb,#selAll{width:20px;height:20px}
+    /* grid cards: 2 across */
+    .gridwrap{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+    .gc .gc-btn:not(.sell){opacity:1!important}
+    /* popups open full-screen; Save/Cancel bar stays at the bottom */
+    .overlay{padding:0!important;align-items:stretch}
+    .modal,.modal.sm,.dealmodal{width:100%!important;max-width:100%;min-height:100%;border-radius:0!important;border:none!important;padding:calc(16px + env(safe-area-inset-top)) 16px 0!important;box-shadow:none!important}
+    .modalfoot{position:sticky;bottom:0;z-index:2;background:var(--panel);margin:16px -16px 0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid #1f1f1f;flex-wrap:wrap}
+    .modalfoot button{padding:11px 16px}
+    .modalfoot .primary{flex:1 1 auto}
+    .grid2,.grid3{grid-template-columns:1fr!important}
+    .menu{max-width:calc(100vw - 16px)}
+    .menu .opt{padding:12px 14px;font-size:15px}
+    /* FB listings */
+    .fbhero{padding:16px}
+    .fbtile{flex:1 1 calc(50% - 10px);min-width:0}
+    .fbauto{flex:1 1 100%;justify-content:center}
+    .fbgrid{grid-template-columns:minmax(0,1fr)}
+    .fbheadbtns{width:100%}
+    .fbheadbtns button{flex:1;justify-content:center}
+    .fbfields{grid-template-columns:1fr}
+    .fbacts .fbbtn{padding:9px 14px;font-size:13px}
+  }
+  @media(max-width:760px){
+    /* list rows: keep pill readable, let profit text shrink */
+    .actpills{flex-wrap:nowrap;gap:6px}
+    .actpills .pill{white-space:nowrap;width:auto!important;min-width:0}
+    #tbl tr.itemrow td.c-act{width:auto!important}
+    #tbl tr.itemrow td:nth-child(6){min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+    #tbl tr.itemrow td:nth-child(5){white-space:nowrap}
+    /* expenses: each row stacked */
+    #expenseList table.stmt tr:first-child:has(th){display:none}
+    #expenseList table.stmt,#expenseList table.stmt tbody{display:block;width:100%;min-width:0!important}
+    #expenseList table.stmt tr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"desc amt x" "meta meta x" "tags tags x";gap:3px 10px;padding:11px 2px;border-bottom:1px solid #1a1a1a;align-items:center}
+    #expenseList table.stmt td{display:block;padding:0!important;border:none!important}
+    #expenseList table.stmt td:nth-child(1){grid-area:meta;font-size:12px;color:var(--muted)}
+    #expenseList table.stmt td:nth-child(2){grid-area:desc;font-weight:600}
+    #expenseList table.stmt td:nth-child(3){grid-area:tags}
+    #expenseList table.stmt td:nth-child(4){grid-area:meta;font-size:12px;color:var(--muted);padding-left:84px!important;text-align:left!important}
+    #expenseList table.stmt td:nth-child(5){grid-area:amt;font-weight:600}
+    #expenseList table.stmt td:nth-child(6){grid-area:x}
+    #expenseList table.stmt thead,#expenseList table.stmt tr:has(th){display:none}
+    #expenseList table.stmt td{white-space:normal!important;min-width:0}
+    #expenseList table.stmt tr:has(td[colspan]){display:flex;justify-content:space-between;font-weight:700;border-bottom:none}
+    #expenseList table.stmt tr:has(td[colspan]) td{padding-left:0!important;font-size:14px!important;color:var(--text)!important}
+    #expenseList table.stmt tr:has(td[colspan]) td:empty{display:none}
+    #taxReport{margin:0 -16px;padding:0 16px}
+  }
+  @media(max-width:760px){
+    body[data-theme="light"] header{background:#f7f7f5}
+    body[data-theme="light"] .mnav{background:rgba(255,255,255,.94);border-top-color:#e4e4e0}
+    body[data-theme="light"] .mnav button,body[data-theme="light"] .mnav button:hover{background:none!important;border:none!important;color:#8a8a84;box-shadow:none!important}
+    body[data-theme="light"] .mnav button.on{color:#111}
+    body[data-theme="light"] .mnav button.on svg{filter:none}
+    body[data-theme="light"] .ih-add,body[data-theme="light"] .ih-add:hover{background:linear-gradient(135deg,#d97757,#c96442)!important;color:#fff!important;border:none!important}
+    body[data-theme="light"] .ih-add::before{color:#fff}
+    body[data-theme="light"] #tbl tr.itemrow,body[data-theme="light"] #expenseList table.stmt tr{border-bottom-color:#e6e6e2}
+    body[data-theme="light"] #syncBadge{background:rgba(255,255,255,.95);border-color:#e4e4e0;color:#333!important}
+    body[data-theme="light"] .modalfoot{border-top-color:#e6e6e2}
+  }
+  @media(hover:none){.rowact{opacity:1}}
 </style>
 </head>
 <body>
@@ -738,6 +872,13 @@
     <div class="menu" id="invMoreMenu"><div class="opt" onclick="closeInvMore();exportJSON()">Export backup (JSON)</div><div class="opt" onclick="closeInvMore();document.getElementById('importfile').click()">Import backup…</div><div class="opt" onclick="closeInvMore();exportCSV()">Export CSV</div></div>
   </div>
 </header>
+<nav class="mnav" aria-label="Pages">
+  <button data-p="home" class="on" onclick="switchPage('home')"><svg viewBox="0 0 24 24"><path d="M3.5 10.5 12 4l8.5 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-4v-6h-6v6H5A1.5 1.5 0 0 1 3.5 19z"/></svg><span>Home</span></button>
+  <button data-p="inv" onclick="switchPage('inv')"><svg viewBox="0 0 24 24"><path d="M4 7.5 12 3.5l8 4v9l-8 4-8-4z M4 7.5l8 4 8-4 M12 11.5v9"/></svg><span>Inventory</span></button>
+  <button data-p="statements" onclick="switchPage('statements')"><svg viewBox="0 0 24 24"><path d="M6.5 3.5h8l4 4v13h-12z M14.5 3.5v4h4 M9 12h6 M9 15.5h6"/></svg><span>Statements</span></button>
+  <button data-p="calc" onclick="switchPage('calc')"><svg viewBox="0 0 24 24"><path d="M6.5 3.5h11a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1z M8.5 7h7v3h-7z M9 13.5h.01 M12 13.5h.01 M15 13.5h.01 M9 17h.01 M12 17h.01 M15 17h.01"/></svg><span>Calculator</span></button>
+  <button data-p="fb" onclick="switchPage('fb')"><svg viewBox="0 0 24 24"><path d="M3.5 9.5 5 4.5h14l1.5 5 M3.5 9.5a2.8 2.8 0 0 0 5.6 0 2.8 2.8 0 0 0 5.8 0 2.8 2.8 0 0 0 5.6 0 M5 12v8.5h14V12 M10 20.5v-5h4v5"/></svg><span>FB Listings</span></button>
+</nav>
 <main>
   <section class="page" id="page-inv">
     <div id="bulkbar" style="display:none"></div>
@@ -3564,7 +3705,7 @@ function renderFbGroups(){
 }
 /* ---------------- page switching ---------------- */
 function switchPage(p){
-  page=p;
+  page=p;document.querySelectorAll('.mnav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
   ['home','inv','statements','calc','fb'].forEach(x=>{
     document.getElementById('tab-'+x).classList.toggle('active',x===p);
     document.getElementById('page-'+x).classList.toggle('active',x===p);
