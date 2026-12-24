@@ -748,6 +748,14 @@ app.get('/api/ebay/draft-queue', async (req, res) => {
   } catch (e) { console.error('draft queue:', e); res.status(500).json({ error: e.message }); }
 });
 
+// Current price of each active eBay listing, keyed by item ref (read-only; same 10-minute cache as the FB lots).
+// Used by the Insights tab. Never lists, edits or ends anything.
+app.get('/api/ebay/prices', auth, async (req, res) => {
+  try {
+    const pr = await ebayActivePrices(req.query.refresh === '1');
+    res.json({ ok: !!pr.prices && !pr.error, prices: pr.prices || {}, error: pr.error || null, at: pr.at });
+  } catch (e) { res.status(500).json({ ok: false, prices: {}, error: e.message }); }
+});
 app.get('/api/health', (req, res) => res.json({ ok: true, db: !!pool }));
 
 const PORT = process.env.PORT || 3000;
