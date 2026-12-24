@@ -886,6 +886,86 @@
   .sxrules{font-size:12px;color:var(--muted);padding:4px 6px 20px;line-height:1.55}
   .sxtoast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;background:#161616;border:1px solid #2a2a2a;color:#eee;padding:10px 16px;border-radius:12px;font-size:13px;z-index:200;transition:.25s;pointer-events:none;max-width:calc(100vw - 32px)}
   .sxtoast.show{opacity:1;transform:translate(-50%,0)}
+  /* ---- price queue + undo toast (2026-12-24b) ---- */
+  .sxtoast{display:flex;align-items:center;gap:12px;width:max-content}
+  .sxtoast.act{pointer-events:auto}
+  .sxtoastbtn{background:none;border:1px solid rgba(217,119,87,.55);color:var(--accent);font-weight:700;font-size:12.5px;padding:5px 12px;border-radius:999px;cursor:pointer;flex:none}
+  .pqhead h3{display:flex;align-items:center;gap:8px}
+  .pqcount{font-size:12px;font-weight:700;min-width:22px;height:22px;padding:0 7px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;background:#1a1a1a;color:var(--muted);border:1px solid #2a2a2a}
+  .pqcount.on{background:rgba(217,119,87,.16);color:var(--accent);border-color:rgba(217,119,87,.5)}
+  .pqlist{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+  .pqrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:10px 12px;border:1px solid #1f1f1f;border-radius:12px;background:#0c0c0c}
+  .pqrow.done{opacity:.6}
+  .pqtop{display:flex;align-items:center;gap:8px;font-size:12px}
+  .pqtag{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;padding:2px 7px;border-radius:6px;background:rgba(234,179,8,.14);color:#eab308}
+  .pqwhen{color:var(--muted)}
+  .pqname{font-size:13.5px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pqprice{display:flex;align-items:baseline;gap:8px;font-variant-numeric:tabular-nums}
+  .pqprice s{color:var(--muted);font-size:12.5px}
+  .pqprice b{font-size:15px;color:var(--sold)}
+  .pqbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .pqempty{margin-top:10px;font-size:13px;color:var(--muted);padding:14px;border:1px dashed #262626;border-radius:12px;text-align:center}
+  .pqtoggle{margin-top:10px;background:none;border:none;color:var(--muted);font-size:12.5px;cursor:pointer;padding:4px 0;text-decoration:underline;text-underline-offset:3px}
+  body[data-theme="light"] .pqrow{background:var(--panel2);border-color:var(--line)}
+  body[data-theme="light"] .pqcount,body[data-theme="light"] .pqempty{background:var(--panel2);border-color:var(--line)}
+  /* ---- sale details popup (2026-12-24b) ---- */
+  .modal.sm.salemodal{width:540px}
+  .smhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:4px}
+  .smtitle h2{margin:0 0 4px}
+  .smtitle .subh{margin:0}
+  .smx{flex:none;width:34px;height:34px;border-radius:10px;border:1px solid #262626;background:#0e0e0e;color:var(--muted);font-size:20px;line-height:1;cursor:pointer}
+  .smx:hover{color:var(--txt);border-color:var(--orange-line,#3a2a22)}
+  .smsec{padding:16px 0 4px}
+  .smsec+.smsec{border-top:1px solid #1b1b1b;margin-top:12px}
+  .smlab{font-size:11px;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:10px}
+  .brokerseg{display:flex;gap:4px;padding:4px;background:#0a0a0a;border:1px solid #222;border-radius:13px}
+  .brokerseg .seg{flex:1 1 0;min-width:0;padding:10px 6px;border:none;border-radius:9px;background:none;color:var(--muted);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .15s,color .15s}
+  .brokerseg .seg:hover{color:var(--txt);background:#141414}
+  .brokerseg .seg.on{background:rgba(217,119,87,.15);color:var(--accent);box-shadow:inset 0 0 0 1px rgba(217,119,87,.55)}
+  .brokerseg .seg.more{flex:0 0 auto;padding:10px 12px;font-weight:500}
+  .smgrid{display:grid;gap:10px;margin-top:12px}
+  .smgrid.g2{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:0}
+  .smgrid.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .smf{display:flex;flex-direction:column;gap:6px;min-width:0;margin:0}
+  .smf>span{font-size:12px;color:var(--muted);font-weight:600}
+  .smdate{margin-top:12px;max-width:220px}
+  .smin{display:flex;align-items:center;min-width:0;height:44px;padding:0 12px;background:#0a0a0a;border:1px solid #232323;border-radius:11px;transition:border-color .15s,box-shadow .15s}
+  .smin:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(217,119,87,.14)}
+  .smin i{font-style:normal;color:var(--muted);font-size:14px;margin-right:4px}
+  #saleOverlay .smin input{flex:1;min-width:0;width:100%;height:100%;padding:0!important;margin:0;background:transparent!important;border:none!important;outline:none;box-shadow:none!important;color:var(--txt);font:inherit;font-size:15px;font-variant-numeric:tabular-nums}
+  #saleOverlay .smin input::-webkit-outer-spin-button,#saleOverlay .smin input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  #saleOverlay .smin input[type=number]{-moz-appearance:textfield}
+  #saleOverlay .smin input[type=date]{color-scheme:dark}
+  .shiprow{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,minmax(0,64px));gap:6px}
+  #saleOverlay .shipquick{display:contents}
+  #saleOverlay .shipquick .bchip{height:44px;margin:0;padding:0 4px;border-radius:11px;font-size:13px;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;background:#0e0e0e;border:1px solid #232323}
+  #saleOverlay .shipquick .bchip.on{background:rgba(217,119,87,.15);color:var(--accent);border-color:rgba(217,119,87,.55)}
+  .smsum{margin-top:18px;padding:16px 18px;border-radius:16px;background:linear-gradient(180deg,#131313,#0c0c0c);border:1px solid #232323}
+  .smsum .smlab{margin-bottom:4px}
+  .smsum-top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+  .smprofit{font-size:30px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums;line-height:1.1}
+  .smprofit.pos{color:var(--sold)}.smprofit.neg{color:var(--danger)}
+  .smroi{font-size:12.5px;font-weight:700;padding:5px 11px;border-radius:999px;border:1px solid #2a2a2a;background:#161616}
+  .smroi.pos{color:var(--sold);border-color:rgba(34,197,94,.35)}.smroi.neg{color:var(--danger)}
+  .smbreak{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid #1e1e1e;font-size:11.5px;color:var(--muted)}
+  .smbreak span:nth-child(2){text-align:center}.smbreak span:last-child{text-align:right}
+  .smbreak b{display:block;margin-top:3px;color:var(--txt);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+  .smbreak b.n{color:#e07a6a}
+  body[data-theme="light"] .brokerseg,body[data-theme="light"] .smin,body[data-theme="light"] #saleOverlay .shipquick .bchip,body[data-theme="light"] .smx{background:#fff;border-color:var(--line)}
+  body[data-theme="light"] .brokerseg .seg:hover{background:var(--panel2)}
+  body[data-theme="light"] .smsum{background:var(--panel2);border-color:var(--line)}
+  body[data-theme="light"] .smsec+.smsec,body[data-theme="light"] .smbreak{border-color:var(--line)}
+  body[data-theme="light"] #saleOverlay .smin input[type=date]{color-scheme:light}
+  body[data-theme="light"] .smroi{background:#fff;border-color:var(--line)}
+  @media (max-width:760px){
+    .pqrow{grid-template-columns:minmax(0,1fr) auto;gap:8px 12px}
+    .pqbtns{grid-column:1/-1;justify-content:flex-start}
+    .smx{display:none}
+    .smgrid.g3{gap:8px}
+    .smin{padding:0 10px}
+    .shiprow{grid-template-columns:minmax(0,1fr) repeat(3,minmax(0,60px))}
+    .smdate{max-width:none}
+  }
   body[data-theme="light"] .sxtile b{color:#111;text-shadow:none}
   body[data-theme="light"] .sxtile.hot b{color:var(--accent2)}
   body[data-theme="light"] .sxtoast{background:#fff;color:#222;border-color:#e4e4e0}
@@ -2792,6 +2872,7 @@
       <div class="sxtiles" id="sxTiles"></div>
       <div class="sxinfo" id="sxInfo"></div>
     </div>
+    <div class="card pqcard" id="sxQueue"></div>
     <div class="card">
       <div class="sxbar">
         <div class="sxchips" id="sxChips"></div>
@@ -2803,7 +2884,7 @@
       <h3>Typical sell time by type</h3><div class="sub">From your sales. Compare against how long things have been sitting.</div>
       <div id="sxTypes"></div>
     </div>
-    <div class="sxrules">How suggestions work: after 30 days without a sale (or since you last acted on it) an item is suggested a 10% price drop. Listed 120+ days → relist it as well, so it shows as fresh. Cheap items ($15 or less) listed 90+ days, or where a drop would go below cost → add it to a lot. "Apply" updates the price in Williams only — change it on eBay/Facebook yourself.</div>
+    <div class="sxrules">How suggestions work: after 30 days without a sale (or since you last acted on it) an item is suggested a 10% price drop. Listed 120+ days → relist it as well, so it shows as fresh. Cheap items ($15 or less) listed 90+ days, or where a drop would go below cost → add it to a lot. "Apply" changes the price in Williams and adds it to "Price changes to push", which Claude works through to update eBay and Facebook. Undo puts the old price back until it has been pushed.</div>
   </section>
 
   <section class="page" id="page-fb">
@@ -2896,35 +2977,35 @@
 
 <!-- sale modal -->
 <div class="overlay" id="saleOverlay">
-  <div class="modal sm">
-    <h2 id="saleTitle">Sale details</h2>
-    <p class="subh" id="saleSub">#5f · Pokemon Platinum Cart AUS</p>
-    <div class="salesec">
-      <div class="seclabel">Sale information — where &amp; when</div>
-      <div class="field"><label>Where sold (broker)</label><div class="brokerpick" id="x_brokerPick"></div><input type="hidden" id="x_broker"></div>
-      <div class="field" style="max-width:220px"><label>Sale date</label><input id="x_date" type="date"></div>
+  <div class="modal sm salemodal">
+    <div class="smhead">
+      <div class="smtitle"><h2 id="saleTitle">Sale details</h2><p class="subh" id="saleSub">#5f · Pokemon Platinum Cart AUS</p></div>
+      <button type="button" class="smx" onclick="closeSale()" aria-label="Close">×</button>
     </div>
-    <div class="salesec">
-      <div class="seclabel">Money received</div>
-      <div class="grid2">
-        <div class="field"><label>Sale price ($)</label><input id="x_price" type="number" step="0.01" oninput="updateSaleCalc()"></div>
-        <div class="field"><label>Total received ($)</label><input id="x_amount" type="number" step="0.01" placeholder="incl. shipping buyer paid" oninput="updateSaleCalc()"></div>
+    <div class="smsec">
+      <div class="smlab">Sold on</div>
+      <div class="brokerseg" id="x_brokerPick"></div><input type="hidden" id="x_broker">
+      <label class="smf smdate"><span>Sale date</span><div class="smin"><input id="x_date" type="date"></div></label>
+    </div>
+    <div class="smsec">
+      <div class="smlab">Money in</div>
+      <div class="smgrid g2">
+        <label class="smf"><span>Sale price</span><div class="smin"><i>$</i><input id="x_price" type="number" step="0.01" inputmode="decimal" oninput="updateSaleCalc()"></div></label>
+        <label class="smf"><span>Total received</span><div class="smin"><i>$</i><input id="x_amount" type="number" step="0.01" inputmode="decimal" placeholder="incl. postage paid" oninput="updateSaleCalc()"></div></label>
       </div>
     </div>
-    <div class="salesec">
-      <div class="seclabel">Fees &amp; costs</div>
-      <div class="grid2">
-        <div class="field"><label>Broker fees ($)</label><input id="x_fees" type="number" step="0.01" oninput="updateSaleCalc()"></div>
-        <div class="field"><label>Shipping cost ($)</label><input id="x_ship" type="number" step="0.01" oninput="updateSaleCalc()"><div class="shipquick" id="shipQuick"><button type="button" class="bchip" data-v="6.63" onclick="pickShip(this)">$6.63</button><button type="button" class="bchip" data-v="8.26" onclick="pickShip(this)">$8.26</button><button type="button" class="bchip" data-v="10.00" onclick="pickShip(this)">$10.00</button></div></div>
-        <div class="field"><label>Other costs ($)</label><input id="x_other" type="number" step="0.01" oninput="updateSaleCalc()"></div>
-        <div class="field"><label>Item purchase cost ($)</label><input id="x_cost" type="number" step="0.01" oninput="updateSaleCalc()"></div>
+    <div class="smsec">
+      <div class="smlab">Costs</div>
+      <div class="smf"><span>Shipping</span>
+        <div class="shiprow"><div class="smin"><i>$</i><input id="x_ship" type="number" step="0.01" inputmode="decimal" oninput="updateSaleCalc()"></div><div class="shipquick" id="shipQuick"><button type="button" class="bchip" data-v="6.63" onclick="pickShip(this)">$6.63</button><button type="button" class="bchip" data-v="8.26" onclick="pickShip(this)">$8.26</button><button type="button" class="bchip" data-v="10.00" onclick="pickShip(this)">$10.00</button></div></div>
+      </div>
+      <div class="smgrid g3">
+        <label class="smf"><span>Broker fees</span><div class="smin"><i>$</i><input id="x_fees" type="number" step="0.01" inputmode="decimal" oninput="updateSaleCalc()"></div></label>
+        <label class="smf"><span>Other</span><div class="smin"><i>$</i><input id="x_other" type="number" step="0.01" inputmode="decimal" oninput="updateSaleCalc()"></div></label>
+        <label class="smf"><span>Item cost</span><div class="smin"><i>$</i><input id="x_cost" type="number" step="0.01" inputmode="decimal" oninput="updateSaleCalc()"></div></label>
       </div>
     </div>
-    <div id="saleCalc" style="margin-top:12px">
-    <div class="calcline"><span>Gross received</span><span>$194.81</span></div>
-    <div class="calcline"><span>Fees + shipping + other</span><span class="neg">−$37.40</span></div>
-    <div class="calcline"><span>Item purchase cost</span><span class="neg">−$100.00</span></div>
-    <div class="calcline total"><span>Net profit · ROI 57%</span><span class="pos">$57.41</span></div></div>
+    <div id="saleCalc" class="smsum"></div>
     <div class="modalfoot">
       <button class="ghost" id="unsellBtn" style="color: var(--danger);" onclick="markUnsold()">Mark unsold</button>
       <span class="spacer" style="flex:1"></span>
@@ -3852,6 +3933,7 @@ function sxRows(){
 }
 function sxBucket(r){return r.total>=90?'90':r.total>=60?'60':r.total>=30?'30':'fresh';}
 function renderInsightsPage(){
+  renderSxQueue();
   if(sxPrices===null&&!sxPriceLoading&&!sxPriceInfo)sxLoadPrices(false);
   const rows=sxRows();
   const action=rows.filter(r=>r.kind&&!r.snoozed);
@@ -3893,7 +3975,7 @@ function sxRowHtml(r){
   if(r.snoozed){sug=`<span class="sxsug quiet">Snoozed until ${fmtDate(it.snoozeUntil)}</span>`;btns=`<button class="fbbtn" onclick="sxUnsnooze('${tid}','${iid}')">Unsnooze</button>`;}
   else if(r.kind==='drop'||r.kind==='relist'){
     sug=`<span class="sxsug">${r.kind==='relist'?'Relist + drop':'Drop 10%'} → <b>${money(r.newPrice)}</b></span>`+(r.newPrice!=null?`<span class="sxsub">${money(r.newPrice-r.cost)} profit after cost</span>`:'');
-    btns=`<button class="fbbtn primary" onclick="sxApply('${tid}','${iid}',${r.newPrice})">Apply ${money(r.newPrice)}</button><button class="fbbtn" onclick="sxSnooze('${tid}','${iid}')">Snooze 14d</button>`;
+    btns=`<button class="fbbtn primary" onclick="sxApply('${tid}','${iid}',${r.newPrice},'${r.kind}')">Apply ${money(r.newPrice)}</button><button class="fbbtn" onclick="sxSnooze('${tid}','${iid}')">Snooze 14d</button>`;
   } else if(r.kind==='lot'){
     sug=`<span class="sxsug lot">Add to a lot</span><span class="sxsub">${r.newPrice!=null&&r.newPrice<r.cost?'A 10% drop would go below its '+money(r.cost)+' cost':'Cheap and slow. Better in a bundle'}</span>`;
     btns=`<button class="fbbtn primary" onclick="sxDone('${tid}','${iid}')">Done</button><button class="fbbtn" onclick="sxSnooze('${tid}','${iid}')">Snooze 14d</button>`;
@@ -3910,11 +3992,41 @@ function sxRowHtml(r){
   </div>`;
 }
 function sxItem(tid,iid){const t=state.transactions.find(x=>x.id===tid);return t&&t.items.find(x=>x.id===iid);}
-function sxApply(tid,iid,p){const it=sxItem(tid,iid);if(!it||!(p>0))return;const from=num(it.expected);it.expected=p;it.repricedAt=sxToday();(it.priceLog=it.priceLog||[]).push({d:sxToday(),from,to:p});delete it.snoozeUntil;save();renderInsightsPage();sxToast(`Price set to ${money(p)} in Williams. Change it on eBay/Facebook too.`);}
+/* price-change queue (2026-12-24b): every Apply is logged in state.priceQueue for Claude to push to eBay/Facebook */
+function sxQ(){return state.priceQueue=state.priceQueue||[];}
+function sxApply(tid,iid,p,kind){const t=state.transactions.find(x=>x.id===tid);const it=t&&t.items.find(x=>x.id===iid);if(!it||!(p>0))return;
+  const q=sxQ();let e=q.find(x=>x.status==='todo'&&x.tid===tid&&x.iid===iid);const from=num(it.expected);
+  if(!e){e={id:'pq'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),tid,iid,from,status:'todo',
+    prev:{expected:it.expected,repricedAt:it.repricedAt,snoozeUntil:it.snoozeUntil,logLen:it.priceLog?it.priceLog.length:-1}};q.unshift(e);}
+  const ref=itemRef(t,it);const eb=sxPrices&&sxPrices[String(ref).toLowerCase()];
+  Object.assign(e,{ref,name:it.name,to:p,relist:kind==='relist'||!!e.relist,at:new Date().toISOString(),ebayItemId:(eb&&eb.itemId)||e.ebayItemId||null,ebayPrice:eb&&eb.price!=null?eb.price:(e.ebayPrice??null)});
+  it.expected=p;it.repricedAt=sxToday();(it.priceLog=it.priceLog||[]).push({d:sxToday(),from,to:p});delete it.snoozeUntil;
+  save();renderInsightsPage();sxToast(`Price set to ${money(p)}. Added to the list for Claude to push.`,`sxUndo('${e.id}')`);}
+function sxUndo(id){const q=sxQ();const i=q.findIndex(x=>x.id===id);if(i<0)return;const e=q[i];
+  if(e.status!=='todo'){sxToast('Already pushed to eBay/Facebook, so it can’t be undone here.');return;}
+  const it=sxItem(e.tid,e.iid);
+  if(it){['expected','repricedAt','snoozeUntil'].forEach(k=>{if(e.prev[k]===undefined)delete it[k];else it[k]=e.prev[k];});
+    if(e.prev.logLen<0)delete it.priceLog;else if(it.priceLog)it.priceLog.length=Math.min(it.priceLog.length,e.prev.logLen);}
+  q.splice(i,1);save();renderInsightsPage();sxToast(`Undone. ${e.ref} is back to ${money(num(e.prev.expected))}.`);}
+function sxPushed(id){const e=sxQ().find(x=>x.id===id);if(!e)return;e.status='done';e.doneAt=new Date().toISOString();save();renderSxQueue();}
+let sxQShowDone=false;
+function renderSxQueue(){const el=document.getElementById('sxQueue');if(!el)return;const q=sxQ();
+  const todo=q.filter(x=>x.status==='todo');const done=q.filter(x=>x.status==='done').sort((a,b)=>(b.doneAt||'').localeCompare(a.doneAt||''));
+  const row=(e,live)=>`<div class="pqrow ${live?'':'done'}">
+      <div class="pqmain"><div class="pqtop"><span class="ref">${esc(e.ref)}</span>${e.relist?'<span class="pqtag">Relist</span>':''}<span class="pqwhen">${live?'Applied '+fmtDate(e.at.slice(0,10)):'Pushed '+fmtDate((e.doneAt||'').slice(0,10))}${e.note?' · '+esc(e.note):''}</span></div>
+      <div class="pqname">${esc(e.name||'')}</div></div>
+      <div class="pqprice"><s>${money(e.from)}</s><b>${money(e.to)}</b></div>
+      <div class="pqbtns">${e.ebayItemId?`<a class="fbbtn" href="https://www.ebay.com.au/itm/${encodeURIComponent(e.ebayItemId)}" target="_blank" rel="noopener">eBay ↗</a>`:''}${live?`<button class="fbbtn" onclick="sxUndo('${e.id}')">Undo</button><button class="fbbtn" onclick="sxPushed('${e.id}')">Mark pushed</button>`:''}</div>
+    </div>`;
+  el.innerHTML=`<div class="pqhead"><h3>Price changes to push <span class="pqcount ${todo.length?'on':''}">${todo.length}</span></h3><div class="sub">Every price you apply lands here. Claude works through the list, changes the price on eBay and Facebook, then marks it pushed. Undo any you change your mind on first.</div></div>`+
+    (todo.length?`<div class="pqlist">${todo.map(e=>row(e,true)).join('')}</div>`:`<div class="pqempty">Nothing waiting. Apply a price drop below and it shows up here.</div>`)+
+    (done.length?`<button class="pqtoggle" onclick="sxQShowDone=!sxQShowDone;renderSxQueue()">${sxQShowDone?'Hide':'Show'} pushed (${done.length})</button>${sxQShowDone?`<div class="pqlist">${done.slice(0,30).map(e=>row(e,false)).join('')}</div>`:''}`:'');}
 function sxDone(tid,iid){const it=sxItem(tid,iid);if(!it)return;it.repricedAt=sxToday();delete it.snoozeUntil;save();renderInsightsPage();sxToast('Marked done. It comes back if it sits another 30 days.');}
 function sxSnooze(tid,iid){const it=sxItem(tid,iid);if(!it)return;it.snoozeUntil=sxAddDays(sxToday(),14);save();renderInsightsPage();sxToast('Snoozed for 14 days.');}
 function sxUnsnooze(tid,iid){const it=sxItem(tid,iid);if(!it)return;delete it.snoozeUntil;save();renderInsightsPage();}
-function sxToast(msg){let el=document.getElementById('sxToast');if(!el){el=document.createElement('div');el.id='sxToast';el.className='sxtoast';document.body.appendChild(el);}el.textContent=msg;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),3200);}
+function sxToast(msg,act){let el=document.getElementById('sxToast');if(!el){el=document.createElement('div');el.id='sxToast';el.className='sxtoast';document.body.appendChild(el);}
+  el.innerHTML=`<span>${esc(msg)}</span>`+(act?`<button type="button" class="sxtoastbtn" onclick="${act};document.getElementById('sxToast').classList.remove('show','act')">Undo</button>`:'');
+  el.classList.toggle('act',!!act);el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show','act'),act?8000:3200);}
 function renderSxTypes(rows){
   const by={};
   flatItems().forEach(({t,it})=>{if(it.status==='sold'){const h=daysToSell(t,it);if(h==null||h<0)return;const k=primaryType(it);(by[k]=by[k]||{d:[],listed:0,stale:0}).d.push(h);}});
@@ -4187,17 +4299,17 @@ function openSale(txnId,itemId){
 }
 function closeSale(){document.getElementById('saleOverlay').classList.remove('show');saleRef=null;}
 document.getElementById('saleOverlay').addEventListener('click',e=>{if(e.target.id==='saleOverlay')closeSale();});
-const BROKER_DEFAULTS=['eBay','Facebook','Gumtree','In person'];
-function isLocalBroker(b){return /facebook|gumtree|in person|local|pickup|cash/.test((b||'').toLowerCase());}
+const BROKER_DEFAULTS=['eBay','Facebook','In person'];
+function isLocalBroker(b){return /facebook|gumtree|in person|local|pickup|cash|collect/.test((b||'').toLowerCase());}
 let _brokerOpts=[];
 function renderBrokerPick(sel){
   const wrap=document.getElementById('x_brokerPick');if(!wrap)return;
-  _brokerOpts=[];[...BROKER_DEFAULTS,...allBrokers(),sel].forEach(b=>{if(b&&!_brokerOpts.some(x=>x.toLowerCase()===b.toLowerCase()))_brokerOpts.push(b);});
+  _brokerOpts=[...BROKER_DEFAULTS];if(sel&&!_brokerOpts.some(x=>x.toLowerCase()===sel.toLowerCase()))_brokerOpts.push(sel);
   document.getElementById('x_broker').value=sel||'';
-  wrap.innerHTML=_brokerOpts.map((b,i)=>`<span class="bchip ${(sel||'').toLowerCase()===b.toLowerCase()?'on':''}" onclick="setBroker(${i})">${esc(b)}</span>`).join('')+`<span class="bchip add" onclick="addBroker()">+ add</span>`;
+  wrap.innerHTML=_brokerOpts.map((b,i)=>`<button type="button" class="seg ${(sel||'').toLowerCase()===b.toLowerCase()?'on':''}" onclick="setBroker(${i})">${esc(b)}</button>`).join('')+`<button type="button" class="seg more" onclick="addBroker()" title="Somewhere else">Other…</button>`;
 }
 function setBroker(i){renderBrokerPick(_brokerOpts[i]);}
-function addBroker(){const n=prompt('Where was it sold? (broker name)');if(n&&n.trim())renderBrokerPick(n.trim());}
+function addBroker(){const n=prompt('Where was it sold?');if(n&&n.trim())renderBrokerPick(n.trim());}
 function readSale(){return{broker:document.getElementById('x_broker').value.trim(),date:document.getElementById('x_date').value,salePrice:num(document.getElementById('x_price').value),saleAmount:num(document.getElementById('x_amount').value),fees:num(document.getElementById('x_fees').value),shipping:num(document.getElementById('x_ship').value),other:num(document.getElementById('x_other').value)};}
 function pickShip(b){const i=document.getElementById('x_ship');i.value=(Number(i.value)===Number(b.dataset.v))?'':b.dataset.v;updateSaleCalc();}
 function markShipQuick(){const i=document.getElementById('x_ship');if(!i)return;document.querySelectorAll('#shipQuick .bchip').forEach(b=>b.classList.toggle('on',i.value!==''&&Number(i.value)===Number(b.dataset.v)));}
@@ -4205,10 +4317,8 @@ function updateSaleCalc(){markShipQuick();
   const s=readSale();const cost=num(document.getElementById('x_cost').value);
   const gross=s.saleAmount||s.salePrice;const fees=s.fees+s.shipping+s.other;const profit=gross-fees-cost;const roi=cost>0?profit/cost*100:null;
   document.getElementById('saleCalc').innerHTML=`
-    <div class="calcline"><span>Gross received</span><span>${money(gross)}</span></div>
-    <div class="calcline"><span>Fees + shipping + other</span><span class="neg">−${money(fees)}</span></div>
-    <div class="calcline"><span>Item purchase cost</span><span class="neg">−${money(cost)}</span></div>
-    <div class="calcline total"><span>Net profit${roi!=null?` · ROI ${roi.toFixed(0)}%`:''}</span><span class="${profit>=0?'pos':'neg'}">${money(profit)}</span></div>`;
+    <div class="smsum-top"><div><div class="smlab">Net profit</div><div class="smprofit ${profit>=0?'pos':'neg'}">${money(profit)}</div></div>${roi!=null?`<span class="smroi ${profit>=0?'pos':'neg'}">ROI ${roi.toFixed(0)}%</span>`:''}</div>
+    <div class="smbreak"><span>Received<b>${money(gross)}</b></span><span>Fees + post<b class="n">−${money(fees)}</b></span><span>Item cost<b class="n">−${money(cost)}</b></span></div>`;
 }
 function saveSale(){if(!saleRef)return;const s=readSale();const cost=num(document.getElementById('x_cost').value);saleRef.it.cost=cost;saleRef.it.sale=s;saleRef.it.status='sold';save();renderAll();closeSale();}
 function markUnsold(){if(!saleRef)return;saleRef.it.sale=null;saleRef.it.status='listed';stampListed(saleRef.it);save();renderAll();closeSale();}
