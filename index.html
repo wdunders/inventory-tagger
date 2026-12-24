@@ -835,6 +835,80 @@
     body[data-theme="light"] .modalfoot{border-top-color:#e6e6e2}
   }
   @media(hover:none){.rowact{opacity:1}}
+  .shipquick{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .shipquick .bchip{padding:5px 12px;font-size:12.5px}
+  /* ===== Insights tab (2026-12-24) ===== */
+  .sxhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .sxrefresh{white-space:nowrap}
+  .sxtiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:16px}
+  .sxtile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;text-align:left;box-shadow:none}
+  .sxtile b{font-size:22px;color:#fff;text-shadow:0 0 14px rgba(255,255,255,.18)}
+  .sxtile span{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .sxtile.hot b{color:var(--accent);text-shadow:0 0 14px rgba(217,119,87,.45)}
+  .sxtile.warm b{color:#f59e0b}
+  .sxtile.on{border-color:var(--orange-line,rgba(217,119,87,.5));box-shadow:0 0 0 1px rgba(217,119,87,.25) inset}
+  .sxinfo{margin-top:12px;font-size:12.5px;color:var(--muted)}
+  .sxbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+  .sxchips{display:flex;gap:6px;flex-wrap:wrap}
+  .sxn{opacity:.6;margin-left:2px}
+  .sxrow{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line)}
+  .sxrow:last-child{border-bottom:none}
+  .sxthumb{width:56px;height:56px;border-radius:12px;overflow:hidden;background:var(--panel2);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);font-weight:700}
+  .sxthumb img{width:100%;height:100%;object-fit:cover}
+  .sxtop{display:flex;align-items:center;gap:8px;font-size:12px}
+  .sxtype{display:inline-flex;align-items:center;gap:5px;color:var(--muted)}
+  .sxtype i,.sxtname i{width:7px;height:7px;border-radius:50%;display:inline-block}
+  .sxage{margin-left:auto;font-weight:700;font-size:11.5px;padding:2px 8px;border-radius:999px;background:var(--panel2);color:var(--muted)}
+  .sxage.mid{color:#f59e0b;background:rgba(245,158,11,.1)}
+  .sxage.old{color:#ef4444;background:rgba(239,68,68,.1)}
+  .sxname{font-weight:600;font-size:14.5px;margin:3px 0;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sxmeta{font-size:12px;color:var(--muted)}
+  .sxsrc{font-size:10px;letter-spacing:.08em;text-transform:uppercase;opacity:.7}
+  .sxact{display:flex;flex-direction:column;align-items:flex-end;gap:6px;min-width:230px}
+  .sxsugwrap{text-align:right}
+  .sxsug{display:block;font-size:13.5px;font-weight:600}
+  .sxsug b{color:var(--accent)}
+  .sxsug.lot{color:#a78bfa}
+  .sxsug.quiet{font-weight:500;color:var(--muted);font-size:12.5px}
+  .sxsub{display:block;font-size:11.5px;color:var(--muted)}
+  .sxbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .sxbtns .fbbtn.primary{background:linear-gradient(135deg,#d97757,#c96442);color:#fff;border-color:transparent}
+  .sxbtns a.fbbtn{text-decoration:none}
+  .sxempty{padding:28px 8px;text-align:center;color:var(--muted)}
+  .sxtypes{margin-top:10px}
+  .sxtrow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) 60px 80px 60px;gap:10px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line);font-size:13px}
+  .sxthd{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .sxtname{display:flex;align-items:center;gap:7px;font-weight:600}
+  .sxbarcell{position:relative;display:flex;align-items:center;gap:8px}
+  .sxbarfill{height:6px;border-radius:999px;background:linear-gradient(90deg,#c96442,#d97757);box-shadow:0 0 8px rgba(217,119,87,.4)}
+  .warm{color:#f59e0b}
+  #page-insights .muted{color:var(--muted)}
+  .sxrules{font-size:12px;color:var(--muted);padding:4px 6px 20px;line-height:1.55}
+  .sxtoast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;background:#161616;border:1px solid #2a2a2a;color:#eee;padding:10px 16px;border-radius:12px;font-size:13px;z-index:200;transition:.25s;pointer-events:none;max-width:calc(100vw - 32px)}
+  .sxtoast.show{opacity:1;transform:translate(-50%,0)}
+  body[data-theme="light"] .sxtile b{color:#111;text-shadow:none}
+  body[data-theme="light"] .sxtile.hot b{color:var(--accent2)}
+  body[data-theme="light"] .sxtoast{background:#fff;color:#222;border-color:#e4e4e0}
+  @media(max-width:1100px){.sxtiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media(max-width:760px){
+    .sxtiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .sxtile{padding:12px}
+    .sxtile b{font-size:19px}
+    .sxchips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+    .sxchips::-webkit-scrollbar{display:none}
+    .sxchips .ih-chip{flex-shrink:0}
+    .sxrow{grid-template-columns:48px minmax(0,1fr);gap:10px}
+    .sxthumb{width:48px;height:48px}
+    .sxact{grid-column:1/-1;min-width:0;align-items:stretch}
+    .sxsugwrap{text-align:left}
+    .sxbtns{justify-content:flex-start}
+    .sxbtns .fbbtn{flex:1;justify-content:center;text-align:center}
+    .sxtrow{grid-template-columns:minmax(0,1.2fr) minmax(0,1.6fr) 40px 44px 40px;gap:6px;font-size:12px}
+    .sxthd{font-size:9px}
+    .mnav button{font-size:9.5px}
+    .mnav svg{width:22px;height:22px}
+    .sxtoast{bottom:calc(84px + env(safe-area-inset-bottom))}
+  }
 </style>
 </head>
 <body>
@@ -853,6 +927,7 @@
     <button class="tab" id="tab-statements" onclick="switchPage('statements')">Statements</button>
     <button class="tab" id="tab-calc" onclick="switchPage('calc')">Calculator</button>
     <button class="tab" id="tab-fb" onclick="switchPage('fb')">FB Listings</button>
+    <button class="tab" id="tab-insights" onclick="switchPage('insights')">Insights</button>
   </div>
   <div id="invHead" style="display:none">
     <div class="ih-stats" id="stats"></div>
@@ -878,6 +953,7 @@
   <button data-p="statements" onclick="switchPage('statements')"><svg viewBox="0 0 24 24"><path d="M6.5 3.5h8l4 4v13h-12z M14.5 3.5v4h4 M9 12h6 M9 15.5h6"/></svg><span>Statements</span></button>
   <button data-p="calc" onclick="switchPage('calc')"><svg viewBox="0 0 24 24"><path d="M6.5 3.5h11a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1z M8.5 7h7v3h-7z M9 13.5h.01 M12 13.5h.01 M15 13.5h.01 M9 17h.01 M12 17h.01 M15 17h.01"/></svg><span>Calculator</span></button>
   <button data-p="fb" onclick="switchPage('fb')"><svg viewBox="0 0 24 24"><path d="M3.5 9.5 5 4.5h14l1.5 5 M3.5 9.5a2.8 2.8 0 0 0 5.6 0 2.8 2.8 0 0 0 5.8 0 2.8 2.8 0 0 0 5.6 0 M5 12v8.5h14V12 M10 20.5v-5h4v5"/></svg><span>FB Listings</span></button>
+  <button data-p="insights" onclick="switchPage('insights')"><svg viewBox="0 0 24 24"><path d="M4 19.5h16 M6.5 16v-4 M11 16V8 M15.5 16v-6 M19.5 16V5"/></svg><span>Insights</span></button>
 </nav>
 <main>
   <section class="page" id="page-inv">
@@ -2707,6 +2783,29 @@
     </div>
   </section>
 
+  <section class="page" id="page-insights">
+    <div class="card sxhero">
+      <div class="sxhead">
+        <div><h3>Stale stock</h3><div class="sub">Listed items that haven't sold, with a suggested next step. Nothing changes until you press a button.</div></div>
+        <button class="ghost sxrefresh" onclick="sxLoadPrices(true)">↻ eBay prices</button>
+      </div>
+      <div class="sxtiles" id="sxTiles"></div>
+      <div class="sxinfo" id="sxInfo"></div>
+    </div>
+    <div class="card">
+      <div class="sxbar">
+        <div class="sxchips" id="sxChips"></div>
+        <label class="ih-sort sxsort"><span>Sort</span><select id="sxSort" onchange="sxSortKey=this.value;renderSxList()"><option value="age">Oldest first</option><option value="cost">Most money tied up</option><option value="price">Highest price</option></select></label>
+      </div>
+      <div id="sxList"></div>
+    </div>
+    <div class="card">
+      <h3>Typical sell time by type</h3><div class="sub">From your sales. Compare against how long things have been sitting.</div>
+      <div id="sxTypes"></div>
+    </div>
+    <div class="sxrules">How suggestions work: after 30 days without a sale (or since you last acted on it) an item is suggested a 10% price drop. Listed 120+ days → relist it as well, so it shows as fresh. Cheap items ($15 or less) listed 90+ days, or where a drop would go below cost → add it to a lot. "Apply" updates the price in Williams only — change it on eBay/Facebook yourself.</div>
+  </section>
+
   <section class="page" id="page-fb">
     <div class="card fbhero">
       <div class="fbhead">
@@ -2816,7 +2915,7 @@
       <div class="seclabel">Fees &amp; costs</div>
       <div class="grid2">
         <div class="field"><label>Broker fees ($)</label><input id="x_fees" type="number" step="0.01" oninput="updateSaleCalc()"></div>
-        <div class="field"><label>Shipping cost ($)</label><input id="x_ship" type="number" step="0.01" oninput="updateSaleCalc()"></div>
+        <div class="field"><label>Shipping cost ($)</label><input id="x_ship" type="number" step="0.01" oninput="updateSaleCalc()"><div class="shipquick" id="shipQuick"><button type="button" class="bchip" data-v="6.63" onclick="pickShip(this)">$6.63</button><button type="button" class="bchip" data-v="8.26" onclick="pickShip(this)">$8.26</button><button type="button" class="bchip" data-v="10.00" onclick="pickShip(this)">$10.00</button></div></div>
         <div class="field"><label>Other costs ($)</label><input id="x_other" type="number" step="0.01" oninput="updateSaleCalc()"></div>
         <div class="field"><label>Item purchase cost ($)</label><input id="x_cost" type="number" step="0.01" oninput="updateSaleCalc()"></div>
       </div>
@@ -3706,12 +3805,125 @@ function renderFbGroups(){
 /* ---------------- page switching ---------------- */
 function switchPage(p){
   page=p;document.querySelectorAll('.mnav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
-  ['home','inv','statements','calc','fb'].forEach(x=>{
+  ['home','inv','statements','calc','fb','insights'].forEach(x=>{
     document.getElementById('tab-'+x).classList.toggle('active',x===p);
     document.getElementById('page-'+x).classList.toggle('active',x===p);
   });
   document.getElementById('invHead').style.display=p==='inv'?'':'none';
-  if(p==='home')renderHome();else if(p==='statements')renderStatements();else if(p==='calc')renderCalc();else if(p==='fb'){renderFbLots();fbLoad();}else renderInv();
+  if(p==='home')renderHome();else if(p==='statements')renderStatements();else if(p==='calc')renderCalc();else if(p==='fb'){renderFbLots();fbLoad();}else if(p==='insights')renderInsightsPage();else renderInv();
+}
+/* ===================== INSIGHTS: stale stock + repricing (2026-12-24) ===================== */
+let sxPrices=null, sxPriceInfo='', sxFilter='action', sxSortKey='age', sxPriceLoading=false;
+function sxToday(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function sxAddDays(iso,n){const d=new Date(iso+'T00:00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function sxRound(x){return x>=10?Math.round(x):Math.max(1,Math.round(x*2)/2);}
+async function sxLoadPrices(force){
+  if(sxPriceLoading)return;sxPriceLoading=true;
+  const info=document.getElementById('sxInfo');if(info&&force)info.innerHTML='<span class="muted">Loading eBay prices…</span>';
+  try{const r=await api('GET','/api/ebay/prices'+(force?'?refresh=1':''));
+    if(r.status===404){sxPrices=null;sxPriceInfo='<span class="muted">Using your expected prices (live eBay prices need the new server.js).</span>';}
+    else{const j=await r.json();sxPrices=j.prices||{};sxPriceInfo=j.ok?`<span class="pos">● Live eBay prices</span> for ${Object.keys(sxPrices).length} refs; other items use your expected price.`:`<span style="color:#f59e0b">● eBay prices unavailable</span>${j.error?' ('+esc(j.error)+')':''}; using expected prices.`;}
+  }catch(e){sxPriceInfo='<span class="muted">Using your expected prices.</span>';}
+  sxPriceLoading=false;if(page==='insights')renderInsightsPage();
+}
+function sxRows(){
+  const today=sxToday();const rows=[];
+  flatItems().forEach(({t,it})=>{
+    if(it.status!=='listed')return;
+    const listedFrom=it.listedAt||t.date;const estListed=!it.listedAt;
+    const total=daysSince(listedFrom);
+    const since=it.repricedAt&&it.repricedAt>listedFrom?it.repricedAt:listedFrom;
+    const age=daysSince(since);
+    const ref=itemRef(t,it);const eb=sxPrices&&sxPrices[ref.toLowerCase()];
+    const price=eb?Number(eb.price):num(it.expected);
+    const cost=itemCost(t,it);
+    const snoozed=it.snoozeUntil&&it.snoozeUntil>today;
+    let kind=null,newPrice=null;
+    if(age>=30){
+      newPrice=price>0?sxRound(price*0.9):null;
+      if((total>=90&&price>0&&price<=15)||(newPrice!=null&&newPrice<cost))kind='lot';
+      else if(total>=120)kind='relist';
+      else kind='drop';
+      if(newPrice!=null&&newPrice>=price)newPrice=Math.max(1,price-1);
+    }
+    rows.push({t,it,ref,eb,price,cost,total,age,estListed,snoozed,kind,newPrice});
+  });
+  return rows;
+}
+function sxBucket(r){return r.total>=90?'90':r.total>=60?'60':r.total>=30?'30':'fresh';}
+function renderInsightsPage(){
+  if(sxPrices===null&&!sxPriceLoading&&!sxPriceInfo)sxLoadPrices(false);
+  const rows=sxRows();
+  const action=rows.filter(r=>r.kind&&!r.snoozed);
+  const b={'30':0,'60':0,'90':0};rows.forEach(r=>{const k=sxBucket(r);if(b[k]!=null)b[k]++;});
+  const tied=action.reduce((s,r)=>s+r.cost,0);
+  const avg=rows.length?Math.round(rows.reduce((s,r)=>s+r.total,0)/rows.length):0;
+  const tile=(v,l,cls,f)=>`<button class="sxtile ${cls||''} ${sxFilter===f?'on':''}" onclick="sxSetFilter('${f}')"><b>${v}</b><span>${l}</span></button>`;
+  document.getElementById('sxTiles').innerHTML=
+    tile(action.length,'Need action','hot','action')+
+    tile(money0(tied),'Cost tied up in them','', 'action')+
+    tile(b['30'],'Listed 30–59 days','','30')+
+    tile(b['60'],'Listed 60–89 days','','60')+
+    tile(b['90'],'Listed 90+ days','warm','90')+
+    tile(avg+'d','Avg age · '+rows.length+' listed','','all');
+  document.getElementById('sxInfo').innerHTML=sxPriceInfo||'<span class="muted">Loading eBay prices…</span>';
+  const snoozedN=rows.filter(r=>r.snoozed).length;
+  const chips=[['action','Needs action',action.length],['30','30–59d',b['30']],['60','60–89d',b['60']],['90','90+ d',b['90']],['snoozed','Snoozed',snoozedN],['all','All listed',rows.length]];
+  document.getElementById('sxChips').innerHTML=chips.map(([k,l,n])=>`<button class="ih-chip ${sxFilter===k?'on':''}" onclick="sxSetFilter('${k}')">${l} <span class="sxn">${n}</span></button>`).join('');
+  document.getElementById('sxSort').value=sxSortKey;
+  renderSxList(rows);renderSxTypes(rows);
+}
+function sxSetFilter(f){sxFilter=f;renderInsightsPage();}
+function renderSxList(rows){
+  rows=rows||sxRows();
+  let list=rows.filter(r=>sxFilter==='action'?(r.kind&&!r.snoozed):sxFilter==='snoozed'?r.snoozed:sxFilter==='all'?true:sxBucket(r)===sxFilter);
+  const sorters={age:(a,b)=>b.age-a.age||b.total-a.total,cost:(a,b)=>b.cost-a.cost,price:(a,b)=>b.price-a.price};
+  list.sort(sorters[sxSortKey]||sorters.age);
+  const el=document.getElementById('sxList');
+  if(!list.length){el.innerHTML=`<div class="sxempty">${sxFilter==='action'?'Nothing needs action. Everything listed has had a sale-free run of under 30 days.':'No items here.'}</div>`;return;}
+  el.innerHTML=list.map(sxRowHtml).join('');
+}
+function sxRowHtml(r){
+  const {t,it}=r;const tid=t.id,iid=it.id;
+  const img=it.img?`<img src="${it.img}" alt="" loading="lazy">`:`<span>${esc(it.label)}</span>`;
+  const type=(it.tags||[])[0];
+  const ageTxt=`Listed ${r.total}d${r.estListed?' <span class="muted" title="No listing date saved, so this counts from the purchase date">(est.)</span>':''}`+(it.repricedAt?` · repriced ${daysSince(it.repricedAt)}d ago`:'');
+  const priceTxt=r.price>0?`${money(r.price)} <span class="sxsrc">${r.eb?'eBay':'expected'}</span>`:'<span class="muted">no price</span>';
+  let sug='',btns='';
+  if(r.snoozed){sug=`<span class="sxsug quiet">Snoozed until ${fmtDate(it.snoozeUntil)}</span>`;btns=`<button class="fbbtn" onclick="sxUnsnooze('${tid}','${iid}')">Unsnooze</button>`;}
+  else if(r.kind==='drop'||r.kind==='relist'){
+    sug=`<span class="sxsug">${r.kind==='relist'?'Relist + drop':'Drop 10%'} → <b>${money(r.newPrice)}</b></span>`+(r.newPrice!=null?`<span class="sxsub">${money(r.newPrice-r.cost)} profit after cost</span>`:'');
+    btns=`<button class="fbbtn primary" onclick="sxApply('${tid}','${iid}',${r.newPrice})">Apply ${money(r.newPrice)}</button><button class="fbbtn" onclick="sxSnooze('${tid}','${iid}')">Snooze 14d</button>`;
+  } else if(r.kind==='lot'){
+    sug=`<span class="sxsug lot">Add to a lot</span><span class="sxsub">${r.newPrice!=null&&r.newPrice<r.cost?'A 10% drop would go below its '+money(r.cost)+' cost':'Cheap and slow. Better in a bundle'}</span>`;
+    btns=`<button class="fbbtn primary" onclick="sxDone('${tid}','${iid}')">Done</button><button class="fbbtn" onclick="sxSnooze('${tid}','${iid}')">Snooze 14d</button>`;
+  } else {sug=`<span class="sxsug quiet">Fresh. ${Math.max(0,30-r.age)}d until a suggestion</span>`;}
+  const ebay=r.eb&&r.eb.itemId?`<a class="fbbtn" href="https://www.ebay.com.au/itm/${encodeURIComponent(r.eb.itemId)}" target="_blank" rel="noopener">eBay ↗</a>`:'';
+  return `<div class="sxrow ${r.kind&&!r.snoozed?'k-'+r.kind:''}">
+    <div class="sxthumb" onclick="openModal('${tid}')">${img}</div>
+    <div class="sxmain">
+      <div class="sxtop"><span class="ref">${esc(r.ref)}</span>${type?`<span class="sxtype"><i style="background:${hashColor(type)}"></i>${esc(type)}</span>`:''}<span class="sxage ${r.total>=90?'old':r.total>=60?'mid':''}">${r.total}d</span></div>
+      <div class="sxname" onclick="openModal('${tid}')">${esc(it.name)}</div>
+      <div class="sxmeta">${ageTxt} · ${priceTxt} · ${money(r.cost)} cost</div>
+    </div>
+    <div class="sxact"><div class="sxsugwrap">${sug}</div><div class="sxbtns">${btns}${ebay}</div></div>
+  </div>`;
+}
+function sxItem(tid,iid){const t=state.transactions.find(x=>x.id===tid);return t&&t.items.find(x=>x.id===iid);}
+function sxApply(tid,iid,p){const it=sxItem(tid,iid);if(!it||!(p>0))return;const from=num(it.expected);it.expected=p;it.repricedAt=sxToday();(it.priceLog=it.priceLog||[]).push({d:sxToday(),from,to:p});delete it.snoozeUntil;save();renderInsightsPage();sxToast(`Price set to ${money(p)} in Williams. Change it on eBay/Facebook too.`);}
+function sxDone(tid,iid){const it=sxItem(tid,iid);if(!it)return;it.repricedAt=sxToday();delete it.snoozeUntil;save();renderInsightsPage();sxToast('Marked done. It comes back if it sits another 30 days.');}
+function sxSnooze(tid,iid){const it=sxItem(tid,iid);if(!it)return;it.snoozeUntil=sxAddDays(sxToday(),14);save();renderInsightsPage();sxToast('Snoozed for 14 days.');}
+function sxUnsnooze(tid,iid){const it=sxItem(tid,iid);if(!it)return;delete it.snoozeUntil;save();renderInsightsPage();}
+function sxToast(msg){let el=document.getElementById('sxToast');if(!el){el=document.createElement('div');el.id='sxToast';el.className='sxtoast';document.body.appendChild(el);}el.textContent=msg;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),3200);}
+function renderSxTypes(rows){
+  const by={};
+  flatItems().forEach(({t,it})=>{if(it.status==='sold'){const h=daysToSell(t,it);if(h==null||h<0)return;const k=primaryType(it);(by[k]=by[k]||{d:[],listed:0,stale:0}).d.push(h);}});
+  rows.forEach(r=>{const k=primaryType(r.it);const o=by[k]=by[k]||{d:[],listed:0,stale:0};o.listed++;if(r.total>=30)o.stale++;});
+  const med=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y);const m=s.length>>1;return s.length%2?s[m]:Math.round((s[m-1]+s[m])/2);};
+  const list=Object.entries(by).map(([k,o])=>({k,n:o.d.length,med:med(o.d),listed:o.listed,stale:o.stale})).filter(x=>x.n||x.listed).sort((a,b)=>b.n-a.n);
+  const max=Math.max(1,...list.map(x=>x.med||0));
+  document.getElementById('sxTypes').innerHTML=`<div class="sxtypes"><div class="sxtrow sxthd"><span>Type</span><span>Median days to sell</span><span>Sold</span><span>Listed now</span><span>30+ d</span></div>`+
+    list.map(x=>`<div class="sxtrow"><span class="sxtname"><i style="background:${hashColor(x.k)}"></i>${esc(x.k)}</span><span class="sxbarcell">${x.med==null?'<span class="muted">—</span>':`<span class="sxbarfill" style="width:${Math.max(4,x.med/max*100)}%"></span><b>${x.med}d</b>`}</span><span>${x.n}</span><span>${x.listed}</span><span class="${x.stale?'warm':''}">${x.stale}</span></div>`).join('')+`</div>`;
 }
 /* ===================== HOME ===================== */
 let homeChart=null;
@@ -3987,7 +4199,9 @@ function renderBrokerPick(sel){
 function setBroker(i){renderBrokerPick(_brokerOpts[i]);}
 function addBroker(){const n=prompt('Where was it sold? (broker name)');if(n&&n.trim())renderBrokerPick(n.trim());}
 function readSale(){return{broker:document.getElementById('x_broker').value.trim(),date:document.getElementById('x_date').value,salePrice:num(document.getElementById('x_price').value),saleAmount:num(document.getElementById('x_amount').value),fees:num(document.getElementById('x_fees').value),shipping:num(document.getElementById('x_ship').value),other:num(document.getElementById('x_other').value)};}
-function updateSaleCalc(){
+function pickShip(b){const i=document.getElementById('x_ship');i.value=(Number(i.value)===Number(b.dataset.v))?'':b.dataset.v;updateSaleCalc();}
+function markShipQuick(){const i=document.getElementById('x_ship');if(!i)return;document.querySelectorAll('#shipQuick .bchip').forEach(b=>b.classList.toggle('on',i.value!==''&&Number(i.value)===Number(b.dataset.v)));}
+function updateSaleCalc(){markShipQuick();
   const s=readSale();const cost=num(document.getElementById('x_cost').value);
   const gross=s.saleAmount||s.salePrice;const fees=s.fees+s.shipping+s.other;const profit=gross-fees-cost;const roi=cost>0?profit/cost*100:null;
   document.getElementById('saleCalc').innerHTML=`
