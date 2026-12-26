@@ -2884,7 +2884,7 @@
       <h3>Typical sell time by type</h3><div class="sub">From your sales. Compare against how long things have been sitting.</div>
       <div id="sxTypes"></div>
     </div>
-    <div class="sxrules">How suggestions work: after 30 days without a sale (or since you last acted on it) an item is suggested a 10% price drop. Listed 120+ days → relist it as well, so it shows as fresh. Cheap items ($15 or less) listed 90+ days, or where a drop would go below cost → add it to a lot. "Apply" changes the price in Williams and adds it to "Price changes to push", which Claude works through to update eBay and Facebook. Undo puts the old price back until it has been pushed.</div>
+    <div class="sxrules">How suggestions work: once an item has sat 30 days without a sale (or 30 days since you last dropped it), it gets a price drop based on how long it has been listed: 5% under 60 days, 7.5% from 60 days, 10% from 90 days. The drop is taken off the live eBay price when there is one, otherwise your expected price. "Apply" changes the price in Williams and adds it to "Price changes to push", which Claude works through to update eBay and Facebook. Undo puts the old price back until it has been pushed.</div>
   </section>
 
   <section class="page" id="page-fb">
@@ -3920,14 +3920,13 @@ function sxRows(){
     const cost=itemCost(t,it);
     const snoozed=it.snoozeUntil&&it.snoozeUntil>today;
     let kind=null,newPrice=null;
-    if(age>=30){
-      newPrice=price>0?sxRound(price*0.9):null;
-      if((total>=90&&price>0&&price<=15)||(newPrice!=null&&newPrice<cost))kind='lot';
-      else if(total>=120)kind='relist';
-      else kind='drop';
-      if(newPrice!=null&&newPrice>=price)newPrice=Math.max(1,price-1);
+    let pct=0;
+    if(age>=30&&price>0){
+      pct=total>=90?10:total>=60?7.5:5;
+      kind='drop';newPrice=sxRound(price*(1-pct/100));
+      if(newPrice>=price)newPrice=Math.max(1,Math.round((price-1)*100)/100);
     }
-    rows.push({t,it,ref,eb,price,cost,total,age,estListed,snoozed,kind,newPrice});
+    rows.push({t,it,ref,eb,price,cost,total,age,estListed,snoozed,kind,newPrice,pct});
   });
   return rows;
 }
@@ -3973,12 +3972,10 @@ function sxRowHtml(r){
   const priceTxt=r.price>0?`${money(r.price)} <span class="sxsrc">${r.eb?'eBay':'expected'}</span>`:'<span class="muted">no price</span>';
   let sug='',btns='';
   if(r.snoozed){sug=`<span class="sxsug quiet">Snoozed until ${fmtDate(it.snoozeUntil)}</span>`;btns=`<button class="fbbtn" onclick="sxUnsnooze('${tid}','${iid}')">Unsnooze</button>`;}
-  else if(r.kind==='drop'||r.kind==='relist'){
-    sug=`<span class="sxsug">${r.kind==='relist'?'Relist + drop':'Drop 10%'} → <b>${money(r.newPrice)}</b></span>`+(r.newPrice!=null?`<span class="sxsub">${money(r.newPrice-r.cost)} profit after cost</span>`:'');
-    btns=`<button class="fbbtn primary" onclick="sxApply('${tid}','${iid}',${r.newPrice},'${r.kind}')">Apply ${money(r.newPrice)}</button><button class="fbbtn" onclick="sxSnooze('${tid}','${iid}')">Snooze 14d</button>`;
-  } else if(r.kind==='lot'){
-    sug=`<span class="sxsug lot">Add to a lot</span><span class="sxsub">${r.newPrice!=null&&r.newPrice<r.cost?'A 10% drop would go below its '+money(r.cost)+' cost':'Cheap and slow. Better in a bundle'}</span>`;
-    btns=`<button class="fbbtn primary" onclick="sxDone('${tid}','${iid}')">Done</button><button class="fbbtn" onclick="sxSnooze('${tid}','${iid}')">Snooze 14d</button>`;
+  else if(r.kind==='drop'){
+    const below=r.newPrice<r.cost;
+    sug=`<span class="sxsug">Drop ${r.pct}% → <b>${money(r.newPrice)}</b></span><span class="sxsub"${below?' style="color:#f59e0b"':''}>${below?'Below your '+money(r.cost)+' cost':money(r.newPrice-r.cost)+' profit after cost'}</span>`;
+    btns=`<button class="fbbtn primary" onclick="sxApply('${tid}','${iid}',${r.newPrice},'drop')">Apply ${money(r.newPrice)}</button><button class="fbbtn" onclick="sxSnooze('${tid}','${iid}')">Snooze 14d</button>`;
   } else {sug=`<span class="sxsug quiet">Fresh. ${Math.max(0,30-r.age)}d until a suggestion</span>`;}
   const ebay=r.eb&&r.eb.itemId?`<a class="fbbtn" href="https://www.ebay.com.au/itm/${encodeURIComponent(r.eb.itemId)}" target="_blank" rel="noopener">eBay ↗</a>`:'';
   return `<div class="sxrow ${r.kind&&!r.snoozed?'k-'+r.kind:''}">
@@ -3995,10 +3992,11 @@ function sxItem(tid,iid){const t=state.transactions.find(x=>x.id===tid);return t
 /* price-change queue (2026-12-24b): every Apply is logged in state.priceQueue for Claude to push to eBay/Facebook */
 function sxQ(){return state.priceQueue=state.priceQueue||[];}
 function sxApply(tid,iid,p,kind){const t=state.transactions.find(x=>x.id===tid);const it=t&&t.items.find(x=>x.id===iid);if(!it||!(p>0))return;
-  const q=sxQ();let e=q.find(x=>x.status==='todo'&&x.tid===tid&&x.iid===iid);const from=num(it.expected);
+  const ref=itemRef(t,it);const eb=sxPrices&&sxPrices[String(ref).toLowerCase()];
+  const q=sxQ();let e=q.find(x=>x.status==='todo'&&x.tid===tid&&x.iid===iid);const from=(eb&&eb.price!=null)?Number(eb.price):num(it.expected);
   if(!e){e={id:'pq'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),tid,iid,from,status:'todo',
     prev:{expected:it.expected,repricedAt:it.repricedAt,snoozeUntil:it.snoozeUntil,logLen:it.priceLog?it.priceLog.length:-1}};q.unshift(e);}
-  const ref=itemRef(t,it);const eb=sxPrices&&sxPrices[String(ref).toLowerCase()];
+
   Object.assign(e,{ref,name:it.name,to:p,relist:kind==='relist'||!!e.relist,at:new Date().toISOString(),ebayItemId:(eb&&eb.itemId)||e.ebayItemId||null,ebayPrice:eb&&eb.price!=null?eb.price:(e.ebayPrice??null)});
   it.expected=p;it.repricedAt=sxToday();(it.priceLog=it.priceLog||[]).push({d:sxToday(),from,to:p});delete it.snoozeUntil;
   save();renderInsightsPage();sxToast(`Price set to ${money(p)}. Added to the list for Claude to push.`,`sxUndo('${e.id}')`);}
@@ -4015,7 +4013,7 @@ function renderSxQueue(){const el=document.getElementById('sxQueue');if(!el)retu
   const row=(e,live)=>`<div class="pqrow ${live?'':'done'}">
       <div class="pqmain"><div class="pqtop"><span class="ref">${esc(e.ref)}</span>${e.relist?'<span class="pqtag">Relist</span>':''}<span class="pqwhen">${live?'Applied '+fmtDate(e.at.slice(0,10)):'Pushed '+fmtDate((e.doneAt||'').slice(0,10))}${e.note?' · '+esc(e.note):''}</span></div>
       <div class="pqname">${esc(e.name||'')}</div></div>
-      <div class="pqprice"><s>${money(e.from)}</s><b>${money(e.to)}</b></div>
+      <div class="pqprice"><s>${money(e.ebayPrice!=null?e.ebayPrice:e.from)}</s><b>${money(e.to)}</b></div>
       <div class="pqbtns">${e.ebayItemId?`<a class="fbbtn" href="https://www.ebay.com.au/itm/${encodeURIComponent(e.ebayItemId)}" target="_blank" rel="noopener">eBay ↗</a>`:''}${live?`<button class="fbbtn" onclick="sxUndo('${e.id}')">Undo</button><button class="fbbtn" onclick="sxPushed('${e.id}')">Mark pushed</button>`:''}</div>
     </div>`;
   el.innerHTML=`<div class="pqhead"><h3>Price changes to push <span class="pqcount ${todo.length?'on':''}">${todo.length}</span></h3><div class="sub">Every price you apply lands here. Claude works through the list, changes the price on eBay and Facebook, then marks it pushed. Undo any you change your mind on first.</div></div>`+
